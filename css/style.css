@@ -34,7 +34,7 @@
 }
 
 * { box-sizing: border-box; }
-html { font-size: calc(16px * var(--font-scale)); }
+html { font-size: calc(15px * var(--font-scale)); }
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -106,7 +106,7 @@ a { color: var(--accent); }
 .only-desktop { display: none !important; }
 
 .page { padding: 0 16px 88px; max-width: 760px; margin: 0 auto; }
-.page-title { margin: 20px 0 8px; font-size: 1.5rem; }
+.page-title { margin: 18px 0 6px; font-size: 1.3rem; }
 main:focus { outline: none; }
 
 /* ---------- Masaüstü: sol menü (açılır/kapanır) ---------- */
@@ -142,7 +142,7 @@ main:focus { outline: none; }
 .card h2 { margin: 0 0 10px; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .muted { color: var(--muted); }
 .small { font-size: .85rem; }
-.big { font-size: 1.15rem; font-weight: 600; }
+.big { font-size: 1.05rem; font-weight: 600; }
 .list { list-style: none; margin: 0; padding: 0; }
 .row {
   display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); min-height: 44px;

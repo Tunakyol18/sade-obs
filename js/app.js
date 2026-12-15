@@ -340,7 +340,7 @@ function toggleMenu(btnId, menuId, force) {
 function closeMenus() { toggleMenu("bell-btn", "bell-menu", false); toggleMenu("user-btn", "user-menu", false); }
 
 /* ---------- Yönlendirme ---------- */
-const TITLES = { bugun: "Bugün", program: "Ders Programı", notlar: "Notlar", sinavlar: "Sınavlar", devamsizlik: "Devamsızlık", daha: "Daha" };
+const TITLES = { bugun: "Ana Sayfa", program: "Ders Programı", notlar: "Notlar", sinavlar: "Sınavlar", devamsizlik: "Devamsızlık", daha: "Daha" };
 
 function render() {
   const [tab, sub] = location.hash.slice(1).split("/");

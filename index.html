@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16233a">
+  <title>OBS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#view">İçeriğe geç</a>
+  <nav class="tabs" aria-label="Ana menü">
+    <div class="brand">OBS</div>
+    <a href="#bugun" data-tab="bugun"><span class="ico" aria-hidden="true">◉</span>Bugün</a>
+    <a href="#program" data-tab="program"><span class="ico" aria-hidden="true">▦</span>Program</a>
+    <a href="#notlar" data-tab="notlar"><span class="ico" aria-hidden="true">✎</span>Notlar</a>
+    <a href="#sinavlar" data-tab="sinavlar"><span class="ico" aria-hidden="true">◷</span>Sınavlar</a>
+    <a href="#daha" data-tab="daha"><span class="ico" aria-hidden="true">☰</span>Daha</a>
+  </nav>
+  <div class="page">
+    <header class="topbar">
+      <h1 id="title">Bugün</h1>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <button class="sheet-close" type="button" aria-label="Kapat">✕</button>
+      <div id="sheet-body"></div>
+    </div>
+  </div>
+  <script src="js/data.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

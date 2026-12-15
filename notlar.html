@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tasarım Notları · OBS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .page { margin: 0 auto !important; max-width: 980px; padding-bottom: 40px; }
+    .note h3 { margin: 4px 0 8px; }
+    .note p { margin: 4px 0 10px; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <a class="back" href="index.html#daha">‹ Uygulamaya dön</a>
+    <h1>Tasarım Notları</h1>
+    <p class="muted">SENG 213 · Mevcut OBS'de ne gördük, ne değiştirdik, kitaptaki hangi ilkeye dayanıyor.<br>
+    Kaynak: Rogers, Sharp &amp; Preece, <em>Interaction Design: Beyond Human-Computer Interaction</em>, 6. baskı.
+    Ekran görüntülerinde kişisel bilgiler maskelenmiştir.</p>
+  </header>
+
+  <section class="card"><h2>Nasıl çalıştık</h2>
+    <ol>
+      <li><strong>İnceleme:</strong> Gerçek OBS'nin 46 alt sayfasından en sık kullanılan 9'u masaüstü ve telefonda gezildi (sezgisel değerlendirme, Bölüm 16.2).</li>
+      <li><strong>Kullanıcı:</strong> Hedef kullanıcı günlük olarak ders, sınav ve devamsızlığına bakan bir öğrenci (persona, Bölüm 11.5).</li>
+      <li><strong>Tasarım:</strong> Ekran taslağı → tıklanabilir prototip (Bölüm 12.2).</li>
+      <li><strong>Değerlendirme:</strong> Arkadaşlarla görev tabanlı test (Bölüm 15.2) — aşağıdaki tablo.</li>
+    </ol>
+  </section>
+
+  <div class="note-grid">
+    <section class="card note">
+      <span class="tag old">Eski</span><img src="img/eski/ana-sayfa.jpg" alt="Eski OBS ana sayfası: dört renkli kutu, gerisi boş" loading="lazy">
+      <p>Ana sayfa neredeyse boş; her gün bakılan bilgiler (bugünkü ders, sınav) yok. "2.Sınıf" kutudan taşıyor, bildirimde kırmızı "0".</p>
+      <span class="tag new">Yeni</span><p><a href="index.html#bugun">Bugün ekranı</a>: bugünkü dersler, sıradaki sınav, devamsızlık uyarısı, son duyuru.</p>
+      <span class="tag rule">İlke</span><p>Dışsal biliş / bilişsel yükü aktarma (4.3) · Görünürlük (1.9.3)</p>
+    </section>
+
+    <section class="card note">
+      <span class="tag old">Eski</span>
+      <p>6 belirsiz başlık altında 46 menü ("Genel İşlemler", "Ders ve Dönem İşlemleri"). Sınav Takvimi ile Not Listesi farklı menülerde.</p>
+      <span class="tag new">Yeni</span><p>5 açık adlı sekme: Bugün · Program · Notlar · Sınavlar · Daha. Telefonda alt çubuk, başparmakla ulaşılır.</p>
+      <span class="tag rule">İlke</span><p>Hatırlama yerine tanıma (Nielsen #6, 16.2) · Menü tasarımı (7.2) · Fitts yasası (16.4)</p>
+    </section>
+
+    <section class="card note">
+      <span class="tag old">Eski</span><img src="img/eski/not-listesi.jpg" alt="Eski not listesi: her derste kırmızı Sonuçlandırılmadı ve altta uzun açıklama kutusu" loading="lazy">
+      <p>Her derste kırmızı "Sonuçlandırılmadı" — hata gibi görünüyor. Anlamını açıklamak için altta uzun bir kutu gerekmiş.</p>
+      <span class="tag new">Yeni</span><p><a href="index.html#notlar">Notlar</a>: "Vize 62 · Final henüz yok". Kırmızı yok; dokununca ağırlık ve sınıf ortalaması.</p>
+      <span class="tag rule">İlke</span><p>Sistem ile gerçek dünya uyumu (Nielsen #2) · Yardım ihtiyacı tasarım sorunudur (Nielsen #10)</p>
+    </section>
+
+    <section class="card note">
+      <span class="tag old">Eski</span><img src="img/eski/sinav-takvimi.jpg" alt="Eski sınav takvimi: 15 satırın çoğu Açıklanmadı" loading="lazy">
+      <p>15 satırın 13'ü "(Açıklanmadı)"; mazeret sınavları normal sınavlarla karışık; salon sütunu boş, yerine ⚠ ikonları.</p>
+      <span class="tag new">Yeni</span><p><a href="index.html#sinavlar">Sınavlar</a>: önce tarihi belli olanlar ve "24 gün sonra"; açıklanmayanlar katlanmış.</p>
+      <span class="tag rule">İlke</span><p>Estetik ve sade tasarım (Nielsen #8) · Tutarlılık (Nielsen #4)</p>
+    </section>
+
+    <section class="card note">
+      <span class="tag old">Eski</span><img src="img/eski/devamsizlik.jpg" alt="Eski devamsızlık sayfası: limit gösterilmiyor" loading="lazy">
+      <p>"(Teorik:6)" yazıyor ama limit yok — kaç hakkım kaldı? "Yoklama Girişi Yapılmamış" ile 0 saat ayırt edilemiyor.</p>
+      <span class="tag new">Yeni</span><p><a href="index.html#daha/devamsizlik">Devamsızlık</a>: "7 / 12 saat" çubuğu; limite yaklaşınca turuncu, %75'te kırmızı ve Bugün ekranında uyarı.</p>
+      <span class="tag rule">İlke</span><p>Sistem durumunun görünürlüğü (Nielsen #1) · Hata önleme (Nielsen #5)</p>
+    </section>
+
+    <section class="card note">
+      <span class="tag old">Eski</span><img src="img/eski/hata.jpg" alt="Eski ders ekle bırak sayfası: teknik hata kodu" loading="lazy">
+      <p>Ders Ekle/Bırak: "HATA:MCX-2560819 … :EXC:". Öğrenci ne olduğunu ve ne yapacağını bilmiyor.</p>
+      <span class="tag new">Yeni</span><p><a href="index.html#daha/kayit">Ders Kaydı</a>: "Ders ekle/bırak dönemi 02.10.2026 tarihinde kapandı."</p>
+      <span class="tag rule">İlke</span><p>Hataları tanıma ve düzeltmeye yardım (Nielsen #9)</p>
+    </section>
+
+    <section class="card note">
+      <span class="tag old">Eski</span><img src="img/eski/belge.jpg" alt="Eski belge talebi: modül kapalı uyarısı" loading="lazy">
+      <p>Menüde "Belge Talebi" var ama tıklayınca "modül kapalı!". Ne zaman açılacağı, ne yapılacağı yok.</p>
+      <span class="tag new">Yeni</span><p><a href="index.html#daha/belgeler">Belgeler</a>: düğme baştan pasif, nedeni ve alternatifi yazılı.</p>
+      <span class="tag rule">İlke</span><p>Kısıtlamalar (constraints, 1.9.3) · Geri bildirim</p>
+    </section>
+
+    <section class="card note">
+      <span class="tag old">Eski</span><img src="img/eski/mobil.jpg" alt="Eski OBS telefonda: üst bar taşıyor, düğmeler kesik" loading="lazy">
+      <p>Telefonda üst bar taşıyor; isim ve "Detaylı/Sade/Yazdır" düğmeleri kesiliyor.</p>
+      <span class="tag new">Yeni</span><p>Önce telefon için tasarlandı; 320 px'te bile yatay kaydırma yok, tüm dokunma alanları ≥ 44 px.</p>
+      <span class="tag rule">İlke</span><p>Mobil arayüzler (7.2) · Erişilebilirlik ve kapsayıcılık (1.8)</p>
+    </section>
+  </div>
+
+  <section class="card"><h2>Kullanılabilirlik hedefleri (Bölüm 1.9.1)</h2>
+    <table class="simple">
+      <thead><tr><th>Hedef</th><th>Bu tasarımda</th></tr></thead>
+      <tbody>
+        <tr><td>Etkililik</td><td>Öğrencinin aradığı 5 bilgi tek dokunuşta.</td></tr>
+        <tr><td>Verimlilik</td><td>"Bugün dersim nerede?" sorusu uygulamayı açınca cevaplanıyor.</td></tr>
+        <tr><td>Güvenlik</td><td>Devamsızlık limiti önceden uyarılıyor; kapalı işlemler baştan pasif.</td></tr>
+        <tr><td>Kullanışlılık</td><td>Gerçek OBS'deki sık işlemler korunuyor, gereksizler "Daha" altında.</td></tr>
+        <tr><td>Öğrenilebilirlik</td><td>Sekme adları günlük dil; açıklama kutusuna gerek yok.</td></tr>
+        <tr><td>Hatırlanabilirlik</td><td>5 sekme sabit; dönem başında tekrar açınca yer değişmiyor.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card"><h2>Kullanılabilirlik testi (Bölüm 15.2)</h2>
+    <p class="muted small">3–5 arkadaşa aynı görevleri önce eski OBS'de, sonra yeni tasarımda yaptırıp süre ve hata sayısını yazın.</p>
+    <table class="simple">
+      <thead><tr><th>Görev</th><th>Eski OBS (sn / hata)</th><th>Yeni (sn / hata)</th></tr></thead>
+      <tbody>
+        <tr><td>Yarın ilk dersin hangi salonda?</td><td>— / —</td><td>— / —</td></tr>
+        <tr><td>Bir sonraki sınavın ne zaman?</td><td>— / —</td><td>— / —</td></tr>
+        <tr><td>CENG 201'den kaç saat daha devamsızlık hakkın var?</td><td>— / —</td><td>— / —</td></tr>
+        <tr><td>SENG 213 vizesinin ağırlığı kaç?</td><td>— / —</td><td>— / —</td></tr>
+        <tr><td>Karanlık modu aç.</td><td>— / —</td><td>— / —</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+<script>
+  document.documentElement.dataset.theme = localStorage.getItem("obs-tema") || "light";
+  document.documentElement.style.setProperty("--font-scale", localStorage.getItem("obs-yazi") || "1");
+</script>
+</body>
+</html>

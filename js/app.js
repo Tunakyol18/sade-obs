@@ -88,41 +88,45 @@ const VIEWS = {
     const toggle = `<div class="toolbar"><div class="seg" role="group" aria-label="Görünüm">
       <button type="button" data-mode="gun" aria-pressed="${programMode === "gun"}">Gün</button>
       <button type="button" data-mode="hafta" aria-pressed="${programMode === "hafta"}">Hafta</button></div>
-      <span class="small muted wide-only">Yeşil kenar: uygulama/lab</span></div>`;
+      </div>`;
     if (programMode === "gun") {
       const days = DAY_SHORT.map((d, i) => `<button type="button" data-day="${i}" aria-pressed="${i === programDay}">${d}</button>`).join("");
       return `${toggle}<div class="days" role="group" aria-label="Gün seç">${days}</div>
         <section class="card"><h2>${DAY_NAMES[programDay]}${programDay === today ? " · bugün" : ""}</h2>${rowsOf(sorted(programDay))}</section>`;
     }
-    const grid = DAY_SHORT.map((_, i) => `<div class="col ${i === today ? "today" : ""}"><h3>${DAY_NAMES[i]}${i === today ? " · bugün" : ""}</h3>
-      ${sorted(i).map(e => `<button type="button" class="slot ${e.type === "Uygulama" ? "lab" : ""}" data-class="${SCHEDULE_DATA.indexOf(e)}">
-        <span class="small muted">${e.start}–${e.end}</span><br><span class="code">${e.code}</span><br><span class="small">${e.room}</span></button>`).join("")}</div>`).join("");
-    const list = DAY_SHORT.map((_, i) => `<h3 class="${i === today ? "today" : ""}">${DAY_NAMES[i]}${i === today ? " · bugün" : ""}</h3>${rowsOf(sorted(i))}`).join("");
-    return `${toggle}<div class="week">${grid}</div><section class="card week-list">${list}</section>`;
+    const starts = [...new Set(SCHEDULE_DATA.map(e => e.start))].sort();
+    const head = `<tr><th class="t">Saat</th>${DAY_SHORT.map((d, i) => `<th class="${i === today ? "today" : ""}"><span class="wide-only">${DAY_NAMES[i]}</span><span class="narrow-only">${d}</span></th>`).join("")}</tr>`;
+    const body = starts.map(st => `<tr><th class="t">${st}</th>${DAY_SHORT.map((_, i) => {
+      const es = SCHEDULE_DATA.filter(e => e.dayIndex === i && e.start === st);
+      return `<td class="${i === today ? "today" : ""}">${es.map(e => `<button type="button" class="cell ${e.type === "Uygulama" ? "lab" : ""}" data-class="${SCHEDULE_DATA.indexOf(e)}">
+        <span class="code">${e.code.split(" ").map(x => `<span>${x}</span>`).join(" ")}</span><span class="room">${e.room}</span><span class="until">–${e.end}</span></button>`).join("")}</td>`;
+    }).join("")}</tr>`).join("");
+    return `${toggle}<div class="card tt-wrap"><table class="tt"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+      <p class="small muted">Derse dokun: hoca ve salon bilgisi. Yeşil: uygulama/lab.</p>`;
   },
 
   notlar() {
-    const cell = g => g ? (g.score ?? `<span class="muted">—</span>`) : `<span class="muted">·</span>`;
+    const sc = g => g ? (g.score ?? `<span class="muted">–</span>`) : `<span class="muted">·</span>`;
     const rows = COURSES_DATA.map(c => {
       const vize = c.grades.find(g => g.label === "Vize");
       const fin = c.grades.find(g => g.label === "Final");
       const others = c.grades.filter(g => g !== vize && g !== fin);
       const avg = currentAverage(c.grades);
       const done = fin && fin.score !== null && fin.score !== undefined;
-      return `<tr>
-        <td><span class="code">${c.code}</span><br><span class="small muted">${c.name}</span></td>
-        <td class="num" data-label="Vize">${cell(vize)}</td>
-        <td class="num${others.length ? "" : " none"}" data-label="Diğer">${others.length ? others.map(g => `${g.label} ${g.score ?? "—"}`).join("<br>") : `<span class="muted">·</span>`}</td>
-        <td class="num" data-label="Final">${cell(fin)}</td>
-        <td class="num" data-label="Ort.">${avg ?? `<span class="muted">—</span>`}</td>
-        <td class="num letter" data-label="Harf">${done ? letterGrade(avg) : `<span class="muted">—</span>`}</td>
-        <td>${done ? `<span class="pill">Tamamlandı</span>` : `<span class="pill grey">Devam ediyor</span>`}</td>
-        <td><button type="button" class="link-btn" data-grade="${c.code}" aria-label="${c.code} ayrıntı">Ayrıntı</button></td></tr>`;
+      return `<tr data-grade="${c.code}" tabindex="0" role="button" aria-label="${c.code} ayrıntı">
+        <td class="course"><span class="code">${c.code}</span><span class="name">${c.name}</span></td>
+        <td class="n">${sc(vize)}</td>
+        <td class="n wide">${others.length ? others.map(g => `${g.label} ${g.score ?? "–"}`).join("<br>") : `<span class="muted">·</span>`}</td>
+        <td class="n">${sc(fin)}</td>
+        <td class="n"><strong>${avg ?? `<span class="muted">–</span>`}</strong></td>
+        <td class="n">${done ? `<strong>${letterGrade(avg)}</strong>` : `<span class="muted">–</span>`}</td>
+        <td class="wide">${done ? `<span class="pill">Tamamlandı</span>` : `<span class="pill grey">Devam ediyor</span>`}</td>
+        <td class="chev" aria-hidden="true">›</td></tr>`;
     }).join("");
     return `<p class="muted">Genel ortalaman (AGNO): <strong>${STUDENT_DATA.agno.toFixed(2)}</strong> · ${STUDENT_DATA.term}</p>
-      <section class="card"><table class="grades"><thead><tr><th>Ders</th><th class="num">Vize</th><th class="num">Diğer</th><th class="num">Final</th>
-      <th class="num">Ort.</th><th class="num">Harf</th><th>Durum</th><th></th></tr></thead><tbody>${rows}</tbody></table></section>
-      <p class="small muted">Ort.: şu ana kadar açıklanan notların ağırlıklı ortalaması. Harf notu final açıklanınca görünür.</p>`;
+      <div class="card tt-wrap"><table class="grades"><thead><tr><th>Ders</th><th class="n">Vize</th><th class="n wide">Diğer</th><th class="n">Final</th>
+      <th class="n">Ort.</th><th class="n">Harf</th><th class="wide">Durum</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="small muted">Satıra dokun: tüm notlar, ağırlıklar ve sınıf ortalaması. Ort. = şu ana kadarki ağırlıklı ortalama; harf notu final açıklanınca çıkar.</p>`;
   },
 
   sinavlar() {
@@ -379,7 +383,10 @@ document.addEventListener("input", ev => {
     const f = document.getElementById("reg-search"); f.focus(); f.setSelectionRange(pos, pos);
   }
 });
-document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeMenus(); });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape") closeMenus();
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches("tr[data-grade]")) { ev.preventDefault(); ev.target.click(); }
+});
 window.addEventListener("hashchange", () => { closeSheet(); render(); window.scrollTo(0, 0); });
 
 applyPrefs();

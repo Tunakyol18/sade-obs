@@ -252,10 +252,29 @@ function classSheet(e) {
     <dt>Hoca</dt><dd>${e.instructor}</dd><dt>Tür</dt><dd>${e.type}</dd></dl>`;
 }
 function gradeSheet(c) {
+  const mine = currentAverage(c.grades);
+  const classAvg = currentAverage(c.grades.map(g => ({ score: g.avg, weight: g.weight })));
+  const fin = c.grades.find(g => g.label === "Final");
+  const done = fin && fin.score !== null && fin.score !== undefined;
+  const myLetter = done ? letterGrade(mine) : null;
+  let distHtml = `<p class="small muted" style="margin-top:12px">Harf notu dağılımı final notları açıklanınca görünür.</p>`;
+  if (c.dist) {
+    const entries = Object.entries(c.dist), n = entries.reduce((s, [, k]) => s + k, 0), max = Math.max(...entries.map(([, k]) => k));
+    distHtml = `<h4 class="sheet-sub">Harf notu dağılımı <span class="muted small">· ${n} öğrenci</span></h4>
+      <ul class="dist" aria-label="Harf notu dağılımı">${entries.map(([L, k]) => `
+        <li class="${L === myLetter ? "me" : ""}" title="${L}: ${k} öğrenci (%${Math.round(k / n * 100)})">
+          <span class="L">${L}</span><span class="track"><span style="width:${k / max * 100}%"></span></span>
+          <span class="k">${k}${L === myLetter ? ` <span class="pill">Sen</span>` : ""}</span></li>`).join("")}</ul>`;
+  }
   return `<h3 id="sheet-title">${c.code}</h3><p class="muted">${c.name}</p>
+    <div class="stats">
+      <div><span class="small muted">Senin ort.</span><span class="big">${mine ?? "–"}</span></div>
+      <div><span class="small muted">Sınıf ort.</span><span class="big">${classAvg ?? "–"}</span></div>
+      <div><span class="small muted">Harf</span><span class="big">${myLetter ?? "–"}</span></div>
+    </div>
     <table class="simple"><thead><tr><th>Sınav</th><th>Ağırlık</th><th>Notun</th><th>Sınıf ort.</th></tr></thead><tbody>
     ${c.grades.map(g => `<tr><td>${g.label}</td><td>%${g.weight}</td><td>${g.score ?? "<span class='muted'>—</span>"}</td><td>${g.avg ?? "<span class='muted'>—</span>"}</td></tr>`).join("")}
-    </tbody></table>`;
+    </tbody></table>${distHtml}`;
 }
 
 /* ---------- Bildirim ---------- */

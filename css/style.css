@@ -231,7 +231,6 @@ table.simple th, table.simple td { text-align: left; padding: 8px; border-top: 1
 .tt th.t { width: 42px; text-align: left; font-variant-numeric: tabular-nums; }
 .tt thead th.today { color: var(--accent); }
 .tt td { vertical-align: top; padding: 0; border-radius: 6px; }
-.tt td.today { background: var(--accent-soft); }
 .tt .cell {
   display: flex; flex-direction: column; width: 100%; min-height: 44px; padding: 5px 4px; text-align: left;
   border: 0; border-left: 3px solid var(--accent); border-radius: 6px; background: var(--surface);
@@ -281,3 +280,17 @@ table.simple th, table.simple td { text-align: left; padding: 8px; border-top: 1
 
 .wide-only { display: none; }
 @media (min-width: 700px) { .wide-only { display: inline; } }
+
+/* Not ayrıntısı */
+.sheet-card { max-height: 90vh; overflow-y: auto; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.stats > div { display: flex; flex-direction: column; background: var(--bg); border-radius: 10px; padding: 8px 10px; }
+.sheet-sub { margin: 16px 0 8px; font-size: .9rem; }
+.dist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.dist li { display: grid; grid-template-columns: 32px 1fr 64px; align-items: center; gap: 8px; font-size: .85rem; }
+.dist .L { font-weight: 600; color: var(--muted); }
+.dist .track { height: 14px; }
+.dist .track > span { display: block; height: 100%; min-width: 2px; background: color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 0 4px 4px 0; }
+.dist li.me .L { color: var(--text); }
+.dist li.me .track > span { background: var(--accent); }
+.dist .k { font-variant-numeric: tabular-nums; white-space: nowrap; }

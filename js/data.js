@@ -23,16 +23,19 @@ const STUDENT_DATA = {
 
 const COURSES_DATA = [
   { code: "SENG 213", name: "İnsan Bilgisayar Etkileşimi", instructor: "Dr. Öğr. Üyesi Can Arslan", credits: 3,
-    grades: [{ label: "Vize", score: 62, weight: 40, avg: 64.5 }, { label: "Final", score: null, weight: 60, avg: null }],
+    grades: [{ label: "Vize", score: 62, weight: 40, avg: 64.5 }, { label: "Final", score: 74, weight: 60, avg: 66.8 }],
+    dist: { AA: 4, BA: 7, BB: 9, CB: 11, CC: 14, DC: 6, DD: 5, FF: 4 },
     attendance: { theoreticalUsed: 3, theoreticalLimit: 12, labUsed: 0, labLimit: 0, entered: true } },
   { code: "SENG 211", name: "Nesne Tabanlı Programlama", instructor: "Öğr. Gör. Murat Demir", credits: 4,
     grades: [{ label: "Vize", score: 58, weight: 30, avg: 61.2 }, { label: "Uygulama", score: null, weight: 20, avg: null }, { label: "Final", score: null, weight: 50, avg: null }],
     attendance: { theoreticalUsed: 0, theoreticalLimit: 12, labUsed: 1, labLimit: 6, entered: true } },
   { code: "CENG 201", name: "Veri Yapıları ve Algoritmalar", instructor: "Dr. Öğr. Üyesi Selin Aydın", credits: 3,
-    grades: [{ label: "Vize", score: 49, weight: 40, avg: 52.8 }, { label: "Final", score: null, weight: 60, avg: null }],
+    grades: [{ label: "Vize", score: 49, weight: 40, avg: 52.8 }, { label: "Final", score: 58, weight: 60, avg: 55.4 }],
+    dist: { AA: 2, BA: 3, BB: 5, CB: 7, CC: 12, DC: 10, DD: 9, FF: 14 },
     attendance: { theoreticalUsed: 7, theoreticalLimit: 12, labUsed: 3, labLimit: 6, entered: true } },
   { code: "MAT 201", name: "Ayrık Matematik", instructor: "Prof. Dr. Ayşe Çelik", credits: 3,
-    grades: [{ label: "Vize", score: 71, weight: 40, avg: 58.0 }, { label: "Final", score: null, weight: 60, avg: null }],
+    grades: [{ label: "Vize", score: 71, weight: 40, avg: 58.0 }, { label: "Final", score: 78, weight: 60, avg: 61.5 }],
+    dist: { AA: 3, BA: 5, BB: 8, CB: 10, CC: 13, DC: 7, DD: 6, FF: 8 },
     attendance: { theoreticalUsed: 2, theoreticalLimit: 12, labUsed: 0, labLimit: 0, entered: true } },
   { code: "MAT 221", name: "Doğrusal Cebir", instructor: "Dr. Öğr. Üyesi Okan Şahin", credits: 3,
     grades: [{ label: "Vize", score: 55, weight: 40, avg: 57.3 }, { label: "Final", score: null, weight: 60, avg: null }],
@@ -59,14 +62,14 @@ const SCHEDULE_DATA = [
 const EXAMS_DATA = [
   { code: "SENG 213", name: "İnsan Bilgisayar Etkileşimi", type: "Ara Sınav", date: "2026-11-10T08:40", room: "EF Z-21" },
   { code: "STAT 301", name: "İstatistik ve Olasılık Teorisi", type: "Quiz", date: "2026-11-29T14:30", room: "EF 118" },
-  { code: "CENG 201", name: "Veri Yapıları ve Algoritmalar", type: "Final", date: "2027-01-08T09:30", room: "Mavi Amfi" },
-  { code: "SENG 213", name: "İnsan Bilgisayar Etkileşimi", type: "Final", date: "2027-01-12T10:00", room: null },
-  { code: "MAT 201", name: "Ayrık Matematik", type: "Final", date: "2027-01-14T13:30", room: "EF Z-21" },
+  { code: "MAT 201", name: "Ayrık Matematik", type: "Final", date: "2026-12-07T09:40", room: "EF Z-21" },
+  { code: "CENG 201", name: "Veri Yapıları ve Algoritmalar", type: "Final", date: "2026-12-09T13:40", room: "Mavi Amfi" },
+  { code: "SENG 213", name: "İnsan Bilgisayar Etkileşimi", type: "Final", date: "2026-12-11T08:40", room: "EF Z-21" },
+  { code: "MAT 221", name: "Doğrusal Cebir", type: "Final", date: "2027-01-08T09:30", room: "EF Z-19" },
+  { code: "SENG 211", name: "Nesne Tabanlı Programlama", type: "Final", date: "2027-01-12T10:00", room: null },
+  { code: "STAT 301", name: "İstatistik ve Olasılık Teorisi", type: "Final", date: "2027-01-14T13:30", room: "EF 118" },
   { code: "SENG 211", name: "Nesne Tabanlı Programlama", type: "Uygulama", date: null, room: null },
-  { code: "STAT 301", name: "İstatistik ve Olasılık Teorisi", type: "Ödev", date: null, room: null },
-  { code: "MAT 221", name: "Doğrusal Cebir", type: "Final", date: null, room: null },
-  { code: "STAT 301", name: "İstatistik ve Olasılık Teorisi", type: "Final", date: null, room: null },
-  { code: "SENG 211", name: "Nesne Tabanlı Programlama", type: "Final", date: null, room: null }
+  { code: "STAT 301", name: "İstatistik ve Olasılık Teorisi", type: "Ödev", date: null, room: null }
 ];
 
 /* Gerçek OBS akademik takviminden, olduğu gibi (bozuk karakterler dahil). */

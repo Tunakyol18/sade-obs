@@ -8,6 +8,19 @@ const params = new URLSearchParams(location.search);
 const NOW = validDate(params.get("tarih"), new Date());
 
 let programDay = weekdayIndex(NOW) > 4 ? 0 : weekdayIndex(NOW);
+let programMode = localStorage.getItem("obs-program") || (matchMedia("(min-width: 900px)").matches ? "hafta" : "gun");
+const INITIALS = STUDENT_DATA.name.split(" ").map(w => w[0]).join("").slice(0, 2);
+
+/* Ders kaydı taslağı (danışman onayına kadar sadece bu oturumda). */
+const slotsOf = code => SCHEDULE_DATA.filter(e => e.code === code).map(e => [e.dayIndex, e.start, e.end]);
+const reg = {
+  demoOpen: false,
+  list: COURSES_DATA.map(c => ({ code: c.code, name: c.name, credits: c.credits, slots: slotsOf(c.code) })),
+  added: new Set(),
+  msg: {},
+  query: "",
+  sent: false
+};
 
 /* ---------- Biçimlendirme ---------- */
 function fmtDate(d) { return `${d.getDate()} ${MONTHS[d.getMonth()]}`; }
@@ -54,7 +67,7 @@ const VIEWS = {
       : `<p class="empty">Yakında sınav yok.</p>`;
 
     const risky = attendanceRisks().filter(x => x.r.level !== "ok");
-    const riskHtml = risky.length ? `<section class="card"><h2>Devamsızlık</h2>${risky.map(x => `
+    const riskHtml = risky.length ? `<section class="card"><h2>Devamsızlık <a class="small" href="#devamsizlik" style="text-transform:none;letter-spacing:0;float:right">Tümü ›</a></h2>${risky.map(x => `
       <div class="row"><div class="grow"><span class="code">${x.course.code}</span> <span class="muted small">${x.kind}</span>
       ${x.r.level === "risk" ? `<span class="pill risk">Limite yakın</span>` : ""}${riskBar(x.r)}</div></div>`).join("")}</section>` : "";
 
@@ -68,28 +81,48 @@ const VIEWS = {
 
   program() {
     const today = weekdayIndex(NOW);
-    const list = SCHEDULE_DATA.filter(e => e.dayIndex === programDay).sort((a, b) => a.start.localeCompare(b.start));
-    const days = DAY_SHORT.map((d, i) => `<button type="button" data-day="${i}" aria-pressed="${i === programDay}">${d}</button>`).join("");
-    const dayList = list.length
-      ? `<ul class="list">${list.map(e => `<li><button type="button" class="row" data-class="${SCHEDULE_DATA.indexOf(e)}">
-          <span class="time">${e.start}</span><span class="grow"><span class="code">${e.code}</span><br><span class="small muted">${e.name}</span></span>
-          <span class="small muted">${e.room}</span></button></li>`).join("")}</ul>`
-      : `<p class="empty">Bu gün dersin yok.</p>`;
-    const week = DAY_SHORT.map((_, i) => `<div class="col ${i === today ? "today" : ""}"><h3>${DAY_NAMES[i]}${i === today ? " · bugün" : ""}</h3>
-      ${SCHEDULE_DATA.filter(e => e.dayIndex === i).sort((a, b) => a.start.localeCompare(b.start)).map(e => `
-        <button type="button" class="slot ${e.type === "Uygulama" ? "lab" : ""}" data-class="${SCHEDULE_DATA.indexOf(e)}">
+    const sorted = i => SCHEDULE_DATA.filter(e => e.dayIndex === i).sort((a, b) => a.start.localeCompare(b.start));
+    const rowsOf = list => list.length ? `<ul class="list">${list.map(e => `<li><button type="button" class="row" data-class="${SCHEDULE_DATA.indexOf(e)}">
+        <span class="time">${e.start}</span><span class="grow"><span class="code">${e.code}</span><br><span class="small muted">${e.name}</span></span>
+        <span class="small muted">${e.room}</span></button></li>`).join("")}</ul>` : `<p class="empty">Bu gün dersin yok.</p>`;
+    const toggle = `<div class="toolbar"><div class="seg" role="group" aria-label="Görünüm">
+      <button type="button" data-mode="gun" aria-pressed="${programMode === "gun"}">Gün</button>
+      <button type="button" data-mode="hafta" aria-pressed="${programMode === "hafta"}">Hafta</button></div>
+      <span class="small muted wide-only">Yeşil kenar: uygulama/lab</span></div>`;
+    if (programMode === "gun") {
+      const days = DAY_SHORT.map((d, i) => `<button type="button" data-day="${i}" aria-pressed="${i === programDay}">${d}</button>`).join("");
+      return `${toggle}<div class="days" role="group" aria-label="Gün seç">${days}</div>
+        <section class="card"><h2>${DAY_NAMES[programDay]}${programDay === today ? " · bugün" : ""}</h2>${rowsOf(sorted(programDay))}</section>`;
+    }
+    const grid = DAY_SHORT.map((_, i) => `<div class="col ${i === today ? "today" : ""}"><h3>${DAY_NAMES[i]}${i === today ? " · bugün" : ""}</h3>
+      ${sorted(i).map(e => `<button type="button" class="slot ${e.type === "Uygulama" ? "lab" : ""}" data-class="${SCHEDULE_DATA.indexOf(e)}">
         <span class="small muted">${e.start}–${e.end}</span><br><span class="code">${e.code}</span><br><span class="small">${e.room}</span></button>`).join("")}</div>`).join("");
-    return `<div class="days" role="group" aria-label="Gün seç">${days}</div>
-      <section class="card day-list"><h2>${DAY_NAMES[programDay]}</h2>${dayList}</section>
-      <div class="week">${week}</div>
-      <p class="small muted">Yeşil kenarlı dersler uygulama/laboratuvar saatidir.</p>`;
+    const list = DAY_SHORT.map((_, i) => `<h3 class="${i === today ? "today" : ""}">${DAY_NAMES[i]}${i === today ? " · bugün" : ""}</h3>${rowsOf(sorted(i))}`).join("");
+    return `${toggle}<div class="week">${grid}</div><section class="card week-list">${list}</section>`;
   },
 
   notlar() {
-    return `<p class="muted">Genel ortalaman: <strong>${STUDENT_DATA.agno.toFixed(2)}</strong></p>
-      <section class="card"><ul class="list">${COURSES_DATA.map(c => `<li><button type="button" class="row" data-grade="${c.code}">
-        <span class="grow"><span class="code">${c.code}</span> <span class="muted">${c.name}</span><br>
-        <span class="small">${gradeSummary(c.grades)}</span></span><span class="chev" aria-hidden="true">›</span></button></li>`).join("")}</ul></section>`;
+    const cell = g => g ? (g.score ?? `<span class="muted">—</span>`) : `<span class="muted">·</span>`;
+    const rows = COURSES_DATA.map(c => {
+      const vize = c.grades.find(g => g.label === "Vize");
+      const fin = c.grades.find(g => g.label === "Final");
+      const others = c.grades.filter(g => g !== vize && g !== fin);
+      const avg = currentAverage(c.grades);
+      const done = fin && fin.score !== null && fin.score !== undefined;
+      return `<tr>
+        <td><span class="code">${c.code}</span><br><span class="small muted">${c.name}</span></td>
+        <td class="num" data-label="Vize">${cell(vize)}</td>
+        <td class="num${others.length ? "" : " none"}" data-label="Diğer">${others.length ? others.map(g => `${g.label} ${g.score ?? "—"}`).join("<br>") : `<span class="muted">·</span>`}</td>
+        <td class="num" data-label="Final">${cell(fin)}</td>
+        <td class="num" data-label="Ort.">${avg ?? `<span class="muted">—</span>`}</td>
+        <td class="num letter" data-label="Harf">${done ? letterGrade(avg) : `<span class="muted">—</span>`}</td>
+        <td>${done ? `<span class="pill">Tamamlandı</span>` : `<span class="pill grey">Devam ediyor</span>`}</td>
+        <td><button type="button" class="link-btn" data-grade="${c.code}" aria-label="${c.code} ayrıntı">Ayrıntı</button></td></tr>`;
+    }).join("");
+    return `<p class="muted">Genel ortalaman (AGNO): <strong>${STUDENT_DATA.agno.toFixed(2)}</strong> · ${STUDENT_DATA.term}</p>
+      <section class="card"><table class="grades"><thead><tr><th>Ders</th><th class="num">Vize</th><th class="num">Diğer</th><th class="num">Final</th>
+      <th class="num">Ort.</th><th class="num">Harf</th><th>Durum</th><th></th></tr></thead><tbody>${rows}</tbody></table></section>
+      <p class="small muted">Ort.: şu ana kadar açıklanan notların ağırlıklı ortalaması. Harf notu final açıklanınca görünür.</p>`;
   },
 
   sinavlar() {
@@ -103,6 +136,17 @@ const VIEWS = {
       ${s.past.length ? `<section class="card"><details><summary>Geçmiş sınavlar (${s.past.length})</summary><ul class="list">${s.past.map(item).join("")}</ul></details></section>` : ""}`;
   },
 
+  devamsizlik() {
+    return `<section class="card"><ul class="list">${COURSES_DATA.map(c => {
+      if (!c.attendance.entered) return `<li class="row"><span class="grow"><span class="code">${c.code}</span><br><span class="small muted">Yoklama henüz girilmedi</span></span></li>`;
+      const t = attendanceRisk(c.attendance.theoreticalUsed, c.attendance.theoreticalLimit);
+      const l = attendanceRisk(c.attendance.labUsed, c.attendance.labLimit);
+      return `<li class="row"><span class="grow"><span class="code">${c.code}</span> <span class="small muted">${c.name}</span>
+        ${t ? `<div class="small" style="margin-top:6px">Teorik</div>${riskBar(t)}` : ""}
+        ${l ? `<div class="small" style="margin-top:6px">Uygulama</div>${riskBar(l)}` : ""}</span></li>`;
+    }).join("")}</ul></section><p class="small muted">Limiti aşarsan dersten devamsızlıktan kalırsın.</p>`;
+  },
+
   daha(sub) {
     if (sub && SUBPAGES[sub]) return `<a class="back" href="#daha">‹ Daha</a>` + SUBPAGES[sub].render();
     return `<section class="card"><ul class="list">${Object.entries(SUBPAGES).map(([k, p]) => `<li><a class="row" href="#daha/${k}">
@@ -112,25 +156,40 @@ const VIEWS = {
 };
 
 const SUBPAGES = {
-  devamsizlik: { title: "Devamsızlık", render() {
-    return `<section class="card"><ul class="list">${COURSES_DATA.map(c => {
-      if (!c.attendance.entered) return `<li class="row"><span class="grow"><span class="code">${c.code}</span><br><span class="small muted">Yoklama henüz girilmedi</span></span></li>`;
-      const t = attendanceRisk(c.attendance.theoreticalUsed, c.attendance.theoreticalLimit);
-      const l = attendanceRisk(c.attendance.labUsed, c.attendance.labLimit);
-      return `<li class="row"><span class="grow"><span class="code">${c.code}</span> <span class="small muted">${c.name}</span>
-        ${t ? `<div class="small" style="margin-top:6px">Teorik</div>${riskBar(t)}` : ""}
-        ${l ? `<div class="small" style="margin-top:6px">Uygulama</div>${riskBar(l)}` : ""}</span></li>`;
-    }).join("")}</ul></section><p class="small muted">Limiti aşarsan dersten devamsızlıktan kalırsın.</p>`;
-  } },
   kayit: { title: "Ders Kaydı", render() {
     const addDrop = studentCalendar(CALENDAR_DATA).find(r => r.name === "Ders Ekle/Bırak");
-    const closed = addDrop && new Date(addDrop.end + "T23:59") < NOW;
-    const total = COURSES_DATA.reduce((s, c) => s + c.credits, 0);
-    return `<section class="card"><h2>Bu dönem</h2><p class="big">${total} / ${STUDENT_DATA.maxCredits} kredi</p>
-      <ul class="list">${COURSES_DATA.map(c => `<li class="row"><span class="grow"><span class="code">${c.code}</span> <span class="muted">${c.name}</span></span><span class="small muted">${c.credits} kr</span></li>`).join("")}</ul></section>
-      <section class="card"><h2>Ekle / Bırak</h2>${closed
-        ? `<p>Ders ekle/bırak dönemi <strong>${fmtNum(parseDay(addDrop.end))}</strong> tarihinde kapandı.</p><p class="small muted">Sonraki kayıt dönemi akademik takvimde duyurulacak.</p>`
-        : `<p>Ders ekle/bırak dönemi açık.</p>`}</section>`;
+    const calendarOpen = !(addDrop && new Date(addDrop.end + "T23:59") < NOW);
+    const open = calendarOpen || reg.demoOpen;
+    const total = reg.list.reduce((s, c) => s + c.credits, 0);
+    const msg = code => (reg.msg[code] || []).map(m => `<p class="${m.ok ? "ok-msg" : "err"}">${m.ok ? "" : "⚠ "}${m.text}</p>`).join("");
+    const mine = reg.list.map(c => `<li class="row ${reg.added.has(c.code) ? "added" : ""}"><span class="grow"><span class="code">${c.code}</span> <span class="muted">${c.name}</span>
+        <span class="small muted"> · ${c.credits} kr</span>${reg.added.has(c.code) ? ` <span class="pill">Yeni</span>` : ""}</span>
+        ${open ? `<button type="button" class="btn small secondary" data-drop="${c.code}">Bırak</button>` : ""}</li>`).join("");
+    const q = reg.query.toLocaleLowerCase("tr");
+    const catalog = OPEN_COURSES.filter(c => !reg.list.some(m => m.code === c.code))
+      .filter(c => !q || (c.code + " " + c.name).toLocaleLowerCase("tr").includes(q))
+      .map(c => `<li class="row" style="flex-wrap:wrap"><span class="grow"><span class="code">${c.code}</span> <span class="muted">${c.name}</span><br>
+        <span class="small muted">${c.credits} kr · ${c.slots.map(sl => `${DAY_SHORT[sl[0]]} ${sl[1]}–${sl[2]}`).join(", ")}${c.prereq ? ` · Ön koşul: ${c.prereq}` : ""}</span>
+        <span aria-live="polite">${msg(c.code)}</span></span>
+        <button type="button" class="btn small" data-add="${c.code}">Ekle</button></li>`).join("");
+    const demo = calendarOpen ? "" : `<label class="demo"><input type="checkbox" data-action="demo-reg" ${reg.demoOpen ? "checked" : ""}> Sunum için: kayıt dönemini açık göster (demo)</label>`;
+    if (!open) {
+      return `${demo}<section class="card"><h2>Bu dönem</h2><p class="big">${total} / ${STUDENT_DATA.maxCredits} kredi</p><ul class="list">${mine}</ul></section>
+        <section class="card"><h2>Ekle / Bırak</h2><p>Ders ekle/bırak dönemi <strong>${fmtNum(parseDay(addDrop.end))}</strong> tarihinde kapandı.</p>
+        <p class="small muted">Sonraki kayıt dönemi akademik takvimde duyurulacak.</p></section>`;
+    }
+    const pct = Math.min(100, total / STUDENT_DATA.maxCredits * 100);
+    return `${demo}
+      <section class="card"><h2>Kredi</h2><p class="big">${total} / ${STUDENT_DATA.maxCredits}</p>
+        <div class="bar ${total > STUDENT_DATA.maxCredits - 3 ? "warn" : ""}" role="meter" aria-valuemin="0" aria-valuemax="${STUDENT_DATA.maxCredits}" aria-valuenow="${total}" aria-label="Kredi"><span style="width:${pct}%"></span></div></section>
+      <section class="card"><h2>Derslerim</h2><ul class="list">${mine}</ul>
+        <div class="actions">${reg.sent ? `<p class="ok-msg">✓ Danışman onayına gönderildi. Onaylanınca bildirim alacaksın.</p>`
+          : `<button type="button" class="btn" data-action="send-reg" ${reg.added.size ? "" : "disabled"}>Danışman onayına gönder</button>
+             ${reg.added.size ? "" : `<span class="small muted" style="align-self:center">Değişiklik yapınca etkinleşir.</span>`}`}</div></section>
+      <section class="card"><h2>Açılan dersler</h2>
+        <label class="small muted" for="reg-search">Ders ara</label>
+        <input id="reg-search" class="field" type="search" placeholder="Kod veya ad (ör. SENG)" value="${reg.query}" data-action="reg-search">
+        <ul class="list" style="margin-top:8px">${catalog || `<li class="empty">Aramana uyan ders yok.</li>`}</ul></section>`;
   } },
   takvim: { title: "Akademik Takvim", render() {
     const rows = studentCalendar(CALENDAR_DATA).sort((a, b) => a.start.localeCompare(b.start));
@@ -151,7 +210,7 @@ const SUBPAGES = {
   } },
   profil: { title: "Profil", render() {
     const s = STUDENT_DATA;
-    return `<section class="card"><p class="big">${s.name}</p><dl class="kv">
+    return `<section class="card"><div class="row" style="border:0;gap:16px"><span class="avatar" role="img" aria-label="Profil fotoğrafı">${INITIALS}</span><span class="grow"><span class="big">${s.name}</span><br><span class="muted small">${s.department}</span></span></div><dl class="kv">
       <dt>Numara</dt><dd>${s.id}</dd><dt>Bölüm</dt><dd>${s.department}</dd><dt>Sınıf</dt><dd>${s.grade}</dd><dt>Kayıt</dt><dd>${s.enrollmentDate}</dd></dl></section>
       <section class="card"><h2>Danışman</h2><p>${s.advisor.name}</p><dl class="kv">
       <dt>E-posta</dt><dd><a href="mailto:${s.advisor.email}">${s.advisor.email}</a></dd><dt>Oda</dt><dd>${s.advisor.office}</dd><dt>Görüşme</dt><dd>${s.advisor.hours}</dd></dl></section>`;
@@ -195,8 +254,56 @@ function gradeSheet(c) {
     </tbody></table>`;
 }
 
+/* ---------- Bildirim ---------- */
+let toastTimer = null;
+function toast(text, undo) {
+  const t = document.getElementById("toast");
+  t.innerHTML = `<span>${text}</span>${undo ? `<button type="button" id="toast-undo">Geri al</button>` : ""}`;
+  t.hidden = false;
+  if (undo) document.getElementById("toast-undo").onclick = () => { undo(); t.hidden = true; };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 6000);
+}
+
+function dropSheet(code) {
+  const c = reg.list.find(x => x.code === code);
+  return `<h3 id="sheet-title">${c.code} bırakılsın mı?</h3><p class="muted">${c.name} · ${c.credits} kredi</p>
+    <p class="small">Bıraktığın ders, danışman onayına gönderene kadar geri alınabilir.</p>
+    <div class="actions"><button type="button" class="btn danger" data-confirm-drop="${c.code}">Evet, bırak</button>
+    <button type="button" class="btn secondary sheet-close-btn">Vazgeç</button></div>`;
+}
+
+/* ---------- Üst bar ---------- */
+function initHeader() {
+  document.getElementById("term").textContent = STUDENT_DATA.term;
+  document.getElementById("user-avatar").textContent = INITIALS;
+  document.getElementById("user-name").textContent = STUDENT_DATA.name;
+  const seen = localStorage.getItem("obs-duyuru") || "";
+  const unread = ANNOUNCEMENTS_DATA.filter(a => a.date > seen).length;
+  const badge = document.getElementById("bell-badge");
+  badge.textContent = unread; badge.hidden = unread === 0;
+  document.getElementById("bell-menu").innerHTML = `<div class="dd-head">Duyurular</div>` +
+    ANNOUNCEMENTS_DATA.map(a => `<a href="#bugun">${a.title}<br><span class="small muted">${fmtNum(parseDay(a.date))}</span></a>`).join("");
+  if (localStorage.getItem("obs-menu") === "dar") setCollapsed(true);
+}
+function setCollapsed(on) {
+  document.body.classList.toggle("collapsed", on);
+  document.getElementById("collapse-btn").setAttribute("aria-expanded", String(!on));
+  localStorage.setItem("obs-menu", on ? "dar" : "genis");
+}
+function toggleMenu(btnId, menuId, force) {
+  const btn = document.getElementById(btnId), menu = document.getElementById(menuId);
+  const open = force ?? menu.hidden;
+  menu.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+  if (open && menuId === "bell-menu") {
+    localStorage.setItem("obs-duyuru", ANNOUNCEMENTS_DATA[0]?.date || "");
+    document.getElementById("bell-badge").hidden = true;
+  }
+}
+function closeMenus() { toggleMenu("bell-btn", "bell-menu", false); toggleMenu("user-btn", "user-menu", false); }
+
 /* ---------- Yönlendirme ---------- */
-const TITLES = { bugun: "Bugün", program: "Ders Programı", notlar: "Notlar", sinavlar: "Sınavlar", daha: "Daha" };
+const TITLES = { bugun: "Bugün", program: "Ders Programı", notlar: "Notlar", sinavlar: "Sınavlar", devamsizlik: "Devamsızlık", daha: "Daha" };
 
 function render() {
   const [tab, sub] = location.hash.slice(1).split("/");
@@ -217,9 +324,31 @@ function applyPrefs() {
 
 document.addEventListener("click", ev => {
   if (ev.target === document.getElementById("sheet")) return closeSheet();
-  const t = ev.target.closest("[data-class],[data-grade],[data-day],[data-action],[data-scale],.sheet-close");
+  if (ev.target.closest("#collapse-btn")) return setCollapsed(!document.body.classList.contains("collapsed"));
+  if (ev.target.closest("#bell-btn")) { toggleMenu("user-btn", "user-menu", false); return toggleMenu("bell-btn", "bell-menu"); }
+  if (ev.target.closest("#user-btn")) { toggleMenu("bell-btn", "bell-menu", false); return toggleMenu("user-btn", "user-menu"); }
+  if (!ev.target.closest(".dd-menu")) closeMenus(); else if (ev.target.closest("a")) closeMenus();
+  const t = ev.target.closest("[data-class],[data-grade],[data-day],[data-mode],[data-action],[data-scale],[data-add],[data-drop],[data-confirm-drop],.sheet-close,.sheet-close-btn");
   if (!t) return;
-  if (t.matches(".sheet-close")) return closeSheet();
+  if (t.matches(".sheet-close, .sheet-close-btn")) return closeSheet();
+  if (t.dataset.mode) { programMode = t.dataset.mode; localStorage.setItem("obs-program", programMode); return render(); }
+  if (t.dataset.add) {
+    const c = OPEN_COURSES.find(x => x.code === t.dataset.add);
+    const errors = checkAdd(c, reg.list, PASSED_COURSES, STUDENT_DATA.maxCredits);
+    if (errors.length) { reg.msg[c.code] = errors.map(e => ({ text: e.msg })); return render(); }
+    reg.list.push({ code: c.code, name: c.name, credits: c.credits, slots: c.slots });
+    reg.added.add(c.code); reg.sent = false; delete reg.msg[c.code];
+    render(); return toast(`${c.code} eklendi.`, () => { reg.list = reg.list.filter(x => x.code !== c.code); reg.added.delete(c.code); render(); });
+  }
+  if (t.dataset.drop) return openSheet(dropSheet(t.dataset.drop));
+  if (t.dataset.confirmDrop) {
+    const code = t.dataset.confirmDrop, idx = reg.list.findIndex(x => x.code === code), c = reg.list[idx];
+    reg.list.splice(idx, 1); reg.added.add("-" + code); reg.sent = false; reg.msg = {};
+    closeSheet(); render();
+    return toast(`${code} bırakıldı.`, () => { reg.list.splice(idx, 0, c); reg.added.delete("-" + code); render(); });
+  }
+  if (t.dataset.action === "send-reg") { reg.sent = true; reg.added.clear(); render(); return toast("Danışman onayına gönderildi."); }
+  if (t.dataset.action === "logout") return toast("Bu bir demo: çıkış yapılmadı.");
   if (t.dataset.class) return openSheet(classSheet(SCHEDULE_DATA[+t.dataset.class]));
   if (t.dataset.grade) return openSheet(gradeSheet(courseByCode(t.dataset.grade)));
   if (t.dataset.day) { programDay = +t.dataset.day; return render(); }
@@ -241,7 +370,18 @@ document.addEventListener("keydown", ev => {
     else if (!s.contains(document.activeElement)) { ev.preventDefault(); first.focus(); }
   }
 });
+document.addEventListener("change", ev => {
+  if (ev.target.dataset.action === "demo-reg") { reg.demoOpen = ev.target.checked; render(); }
+});
+document.addEventListener("input", ev => {
+  if (ev.target.dataset.action === "reg-search") {
+    reg.query = ev.target.value; const pos = ev.target.selectionStart; render();
+    const f = document.getElementById("reg-search"); f.focus(); f.setSelectionRange(pos, pos);
+  }
+});
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeMenus(); });
 window.addEventListener("hashchange", () => { closeSheet(); render(); window.scrollTo(0, 0); });
 
 applyPrefs();
+initHeader();
 render();

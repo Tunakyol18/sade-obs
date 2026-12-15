@@ -16,3 +16,13 @@ test("daysUntil", () => assert.equal(daysUntil(new Date("2026-12-18T08:00"), new
 test("parseDay yerel gece yarısı", () => { const { parseDay } = require("../js/logic.js"); const d = parseDay("2026-10-02"); assert.equal(d.getFullYear(), 2026); assert.equal(d.getMonth(), 9); assert.equal(d.getDate(), 2); assert.equal(d.getHours(), 0); });
 test("bugün başlamış sınav hâlâ yaklaşan", () => { const s = splitExams([{date:"2026-12-15T09:00"}], new Date("2026-12-15T10:30")); assert.equal(s.upcoming.length, 1); assert.equal(s.past.length, 0); });
 test("validDate geçersizde bugüne düşer", () => { const { validDate } = require("../js/logic.js"); const now = new Date(); assert.ok(!isNaN(validDate("abc", now))); assert.equal(validDate("2026-13-40", now), now); assert.equal(validDate("2026-12-15", now).getDate(), 15); assert.equal(validDate(null, now), now); });
+const L = require("../js/logic.js");
+const ENROLLED = [{ code: "MAT 221", credits: 3, slots: [[2, "11:40", "13:30"]] }, { code: "SENG 213", credits: 18, slots: [[2, "08:40", "11:30"]] }];
+test("checkAdd: sorunsuz", () => assert.deepEqual(L.checkAdd({ code: "SENG 271", credits: 3, prereq: null, slots: [[1, "10:40", "12:30"]] }, ENROLLED, ["CENG 102"], 24), []));
+test("checkAdd: kredi limiti", () => { const e = L.checkAdd({ code: "X", credits: 4, prereq: null, slots: [] }, ENROLLED, [], 24); assert.equal(e[0].type, "kredi"); assert.match(e[0].msg, /25 \/ 24/); });
+test("checkAdd: çakışma", () => { const e = L.checkAdd({ code: "SENG 291", credits: 1, prereq: null, slots: [[2, "12:00", "13:00"]] }, ENROLLED, [], 24); assert.equal(e[0].type, "cakisma"); assert.match(e[0].msg, /MAT 221/); assert.match(e[0].msg, /Çarşamba/); });
+test("checkAdd: bitişik saat çakışma değil", () => assert.deepEqual(L.checkAdd({ code: "Y", credits: 1, prereq: null, slots: [[2, "13:30", "14:30"]] }, ENROLLED, [], 24), []));
+test("checkAdd: ön koşul", () => { const e = L.checkAdd({ code: "CENG 203", credits: 1, prereq: "CENG 102", slots: [] }, ENROLLED, [], 24); assert.equal(e[0].type, "onkosul"); assert.match(e[0].msg, /CENG 102/); });
+test("checkAdd: zaten alınmış", () => assert.equal(L.checkAdd({ code: "MAT 221", credits: 1, prereq: null, slots: [] }, ENROLLED, [], 24)[0].type, "zaten"));
+test("currentAverage", () => { assert.equal(L.currentAverage([{score:60,weight:40},{score:null,weight:60}]), 60); assert.equal(L.currentAverage([{score:60,weight:40},{score:80,weight:10},{score:null,weight:50}]), 64); assert.equal(L.currentAverage([{score:null,weight:40}]), null); });
+test("letterGrade", () => { assert.equal(L.letterGrade(92), "AA"); assert.equal(L.letterGrade(84), "BA"); assert.equal(L.letterGrade(45), "FF"); assert.equal(L.letterGrade(null), "—"); });

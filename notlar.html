@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/style.css">
   <style>
     .page { margin: 0 auto !important; max-width: 980px; padding-bottom: 40px; }
+    .topbar { padding: 20px 0 8px; } .topbar h1 { margin: 0; font-size: 1.5rem; }
     .note h3 { margin: 4px 0 8px; }
     .note p { margin: 4px 0 10px; }
   </style>
@@ -71,6 +72,19 @@
       <p>Ders Ekle/Bırak: "HATA:MCX-2560819 … :EXC:". Öğrenci ne olduğunu ve ne yapacağını bilmiyor.</p>
       <span class="tag new">Yeni</span><p><a href="index.html#daha/kayit">Ders Kaydı</a>: "Ders ekle/bırak dönemi 02.10.2026 tarihinde kapandı."</p>
       <span class="tag rule">İlke</span><p>Hataları tanıma ve düzeltmeye yardım (Nielsen #9)</p>
+    </section>
+
+    <section class="card note">
+      <span class="tag old">Eski</span>
+      <p>Ders ekle/bırakta sorun ancak gönderdikten sonra ortaya çıkıyor; hatanın nedeni ve çözümü yazmıyor.</p>
+      <span class="tag new">Yeni</span><p><a href="index.html#daha/kayit">Ders Kaydı</a> (demo kutusunu işaretle): her "Ekle"de anında kontrol, hata dersin hemen altında ve çözümüyle:</p>
+      <ul class="small">
+        <li><strong>Kredi limiti:</strong> "Bu dersle 26 / 24 kredi olur. Önce bir ders bırakmalısın." — dene: PHYS 102</li>
+        <li><strong>Saat çakışması:</strong> "MAT 221 ile Çarşamba 11:40'da çakışıyor." — dene: SENG 291</li>
+        <li><strong>Ön koşul:</strong> "Önce CENG 202 dersini geçmelisin." — dene: CENG 203</li>
+        <li><strong>Bırakma:</strong> önce onay sorusu, sonra "Geri al" bildirimi; danışmana gönderilene kadar her şey geri alınabilir.</li>
+      </ul>
+      <span class="tag rule">İlke</span><p>Hata önleme (Nielsen #5) · Hatalardan kurtarma (Nielsen #9) · Kullanıcı kontrolü ve özgürlüğü (Nielsen #3) · Geri bildirim (1.9.3)</p>
     </section>
 
     <section class="card note">

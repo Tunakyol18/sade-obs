@@ -97,4 +97,17 @@ const PAYMENTS_DATA = [
   { date: "2024-08-16", text: "Burs tahakkuku", amount: 0 }
 ];
 
-if (typeof module !== "undefined") module.exports = { STUDENT_DATA, COURSES_DATA, SCHEDULE_DATA, EXAMS_DATA, CALENDAR_DATA, ANNOUNCEMENTS_DATA, PAYMENTS_DATA };
+/* Ders kaydı demosu: açılan seçmeli/alttan dersler. slots: [dayIndex, "HH:MM", "HH:MM"] */
+const OPEN_COURSES = [
+  { code: "SENG 271", name: "Web Programlama", credits: 3, prereq: null, slots: [[1, "10:40", "12:30"]] },
+  { code: "SENG 291", name: "Yazılım Gereksinimleri", credits: 3, prereq: null, slots: [[2, "11:40", "13:30"]] },
+  { code: "CENG 203", name: "Bilgisayar Organizasyonu", credits: 4, prereq: "CENG 202", slots: [[3, "13:40", "16:30"]] },
+  { code: "HIST 201", name: "Atatürk İlkeleri ve İnkılap Tarihi I", credits: 2, prereq: null, slots: [[4, "13:40", "15:30"]] },
+  { code: "ENG 201", name: "Akademik İngilizce", credits: 3, prereq: "ENG 102", slots: [[1, "16:40", "18:30"]] },
+  { code: "PHYS 102", name: "Fizik II", credits: 4, prereq: "PHYS 101", slots: [[0, "08:40", "10:30"]] }
+];
+
+/* Daha önce geçilen dersler (ön koşul kontrolü için). */
+const PASSED_COURSES = ["CENG 101", "CENG 102", "MAT 101", "MAT 102", "PHYS 101", "ENG 101", "SENG 101"];
+
+if (typeof module !== "undefined") module.exports = { STUDENT_DATA, COURSES_DATA, SCHEDULE_DATA, EXAMS_DATA, CALENDAR_DATA, ANNOUNCEMENTS_DATA, PAYMENTS_DATA, OPEN_COURSES, PASSED_COURSES };

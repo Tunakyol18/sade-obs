@@ -5,30 +5,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#16233a">
   <title>OBS</title>
+  <link rel="icon" href="img/logo.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <a class="skip" href="#view">İçeriğe geç</a>
-  <nav class="tabs" aria-label="Ana menü">
-    <div class="brand">OBS</div>
-    <a href="#bugun" data-tab="bugun"><span class="ico" aria-hidden="true">◉</span>Bugün</a>
-    <a href="#program" data-tab="program"><span class="ico" aria-hidden="true">▦</span>Program</a>
-    <a href="#notlar" data-tab="notlar"><span class="ico" aria-hidden="true">✎</span>Notlar</a>
-    <a href="#sinavlar" data-tab="sinavlar"><span class="ico" aria-hidden="true">◷</span>Sınavlar</a>
-    <a href="#daha" data-tab="daha"><span class="ico" aria-hidden="true">☰</span>Daha</a>
+
+  <nav class="tabs" id="sidebar" aria-label="Ana menü">
+    <div class="brand">
+      <img src="img/logo.png" alt="" width="40" height="40">
+      <span class="label"><strong>Türk Hava Kurumu Üniversitesi</strong><small>Öğrenci Bilgi Sistemi</small></span>
+    </div>
+    <a href="#bugun" data-tab="bugun" title="Bugün"><span class="ico" aria-hidden="true">◉</span><span class="label">Bugün</span></a>
+    <a href="#program" data-tab="program" title="Program"><span class="ico" aria-hidden="true">▦</span><span class="label">Program</span></a>
+    <a href="#notlar" data-tab="notlar" title="Notlar"><span class="ico" aria-hidden="true">✎</span><span class="label">Notlar</span></a>
+    <a href="#sinavlar" data-tab="sinavlar" title="Sınavlar"><span class="ico" aria-hidden="true">◷</span><span class="label">Sınavlar</span></a>
+    <a href="#devamsizlik" data-tab="devamsizlik" title="Devamsızlık"><span class="ico" aria-hidden="true">✓</span><span class="label">Devamsızlık</span></a>
+    <a href="#daha" data-tab="daha" title="Daha"><span class="ico" aria-hidden="true">☰</span><span class="label">Daha</span></a>
   </nav>
+
+  <header class="appbar">
+    <button type="button" class="icon-btn only-desktop" id="collapse-btn" aria-controls="sidebar" aria-expanded="true" title="Menüyü daralt/genişlet">☰</button>
+    <img class="only-mobile appbar-logo" src="img/logo.png" alt="THK Üniversitesi" width="32" height="32">
+    <span class="term" id="term"></span>
+    <span class="spacer"></span>
+    <div class="dd">
+      <button type="button" class="icon-btn" id="bell-btn" aria-haspopup="true" aria-expanded="false" aria-controls="bell-menu" title="Duyurular">🔔<span class="badge" id="bell-badge" hidden></span></button>
+      <div class="dd-menu" id="bell-menu" hidden></div>
+    </div>
+    <div class="dd">
+      <button type="button" class="user-btn" id="user-btn" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu">
+        <span class="avatar sm" id="user-avatar" aria-hidden="true"></span><span class="only-desktop" id="user-name"></span><span aria-hidden="true">▾</span>
+      </button>
+      <div class="dd-menu right" id="user-menu" hidden>
+        <a href="#daha/profil">Profil</a>
+        <a href="#daha/gorunum">Görünüm</a>
+        <button type="button" data-action="logout">Çıkış</button>
+      </div>
+    </div>
+  </header>
+
   <div class="page">
-    <header class="topbar">
-      <h1 id="title">Bugün</h1>
-    </header>
+    <h1 id="title" class="page-title">Bugün</h1>
     <main id="view" tabindex="-1"></main>
   </div>
+
   <div id="sheet" class="sheet" hidden>
     <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
       <button class="sheet-close" type="button" aria-label="Kapat">✕</button>
       <div id="sheet-body"></div>
     </div>
   </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
   <script src="js/data.js"></script>
   <script src="js/logic.js"></script>
   <script src="js/app.js"></script>

@@ -75,4 +75,49 @@ function daysUntil(date, now) {
   return Math.round((a - b) / 86400000);
 }
 
-if (typeof module !== "undefined") module.exports = { weekdayIndex, todayClasses, nextExam, splitExams, attendanceRisk, gradeSummary, studentCalendar, daysUntil, fixText, parseDay, validDate };
+const DAY_NAMES_TR = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+
+function overlaps(a, b) {
+  return a[0] === b[0] && a[1] < b[2] && b[1] < a[2];
+}
+
+/* Ders eklemeden önce kontrol: hepsini döndürür, boş dizi = eklenebilir. */
+function checkAdd(course, enrolled, passed, maxCredits) {
+  const errors = [];
+  if (enrolled.some(c => c.code === course.code)) {
+    errors.push({ type: "zaten", msg: `${course.code} zaten programında.` });
+    return errors;
+  }
+  if (course.prereq && !passed.includes(course.prereq)) {
+    errors.push({ type: "onkosul", msg: `Önce ${course.prereq} dersini geçmelisin.` });
+  }
+  const total = enrolled.reduce((s, c) => s + c.credits, 0) + course.credits;
+  if (total > maxCredits) {
+    errors.push({ type: "kredi", msg: `Bu dersle ${total} / ${maxCredits} kredi olur. Önce bir ders bırakmalısın.` });
+  }
+  for (const slot of course.slots) {
+    const hit = enrolled.find(c => (c.slots || []).some(o => overlaps(slot, o)));
+    if (hit) {
+      errors.push({ type: "cakisma", msg: `${hit.code} ile ${DAY_NAMES_TR[slot[0]]} ${slot[1]}'da çakışıyor.` });
+      break;
+    }
+  }
+  return errors;
+}
+
+/* Açıklanan notların ağırlıklı ortalaması (şu ana kadarki). */
+function currentAverage(grades) {
+  const done = grades.filter(g => g.score !== null && g.score !== undefined);
+  const w = done.reduce((s, g) => s + g.weight, 0);
+  if (!w) return null;
+  return Math.round(done.reduce((s, g) => s + g.score * g.weight, 0) / w);
+}
+
+/* Örnek harf notu ölçeği. */
+const LETTERS = [[90, "AA"], [80, "BA"], [75, "BB"], [70, "CB"], [60, "CC"], [55, "DC"], [50, "DD"], [0, "FF"]];
+function letterGrade(avg) {
+  if (avg === null || avg === undefined) return "—";
+  return LETTERS.find(([min]) => avg >= min)[1];
+}
+
+if (typeof module !== "undefined") module.exports = { weekdayIndex, todayClasses, nextExam, splitExams, attendanceRisk, gradeSummary, studentCalendar, daysUntil, fixText, parseDay, validDate, checkAdd, currentAverage, letterGrade, overlaps };

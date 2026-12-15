@@ -120,4 +120,33 @@ function letterGrade(avg) {
   return LETTERS.find(([min]) => avg >= min)[1];
 }
 
-if (typeof module !== "undefined") module.exports = { weekdayIndex, todayClasses, nextExam, splitExams, attendanceRisk, gradeSummary, studentCalendar, daysUntil, fixText, parseDay, validDate, checkAdd, currentAverage, letterGrade, overlaps };
+function toMin(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
+
+/* Bugünkü derslerden şu an süren ya da sıradaki. minutes: bitişe / başlangıca kalan dakika. */
+function classNow(classes, now) {
+  const t = now.getHours() * 60 + now.getMinutes();
+  const cur = classes.findIndex(c => toMin(c.start) <= t && t < toMin(c.end));
+  if (cur >= 0) return { index: cur, kind: "now", minutes: toMin(classes[cur].end) - t };
+  const nxt = classes.findIndex(c => toMin(c.start) > t);
+  if (nxt >= 0) return { index: nxt, kind: "next", minutes: toMin(classes[nxt].start) - t };
+  return null;
+}
+
+/* Devamsızlıkta en az kalan hak ve en kötü seviye. */
+function hoursLeft(att) {
+  if (!att.entered) return null;
+  const parts = [attendanceRisk(att.theoreticalUsed, att.theoreticalLimit), attendanceRisk(att.labUsed, att.labLimit)].filter(Boolean);
+  if (!parts.length) return null;
+  const order = { ok: 0, warn: 1, risk: 2 };
+  return {
+    left: Math.min(...parts.map(p => p.limit - p.used)),
+    level: parts.reduce((w, p) => order[p.level] > order[w] ? p.level : w, "ok")
+  };
+}
+
+function isSoon(date, now, days = 7) {
+  const d = daysUntil(date, now);
+  return d >= 0 && d <= days;
+}
+
+if (typeof module !== "undefined") module.exports = { weekdayIndex, todayClasses, nextExam, splitExams, attendanceRisk, gradeSummary, studentCalendar, daysUntil, fixText, parseDay, validDate, checkAdd, currentAverage, letterGrade, overlaps, classNow, hoursLeft, isSoon, toMin };

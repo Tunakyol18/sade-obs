@@ -303,3 +303,19 @@ table.simple th, table.simple td { text-align: left; padding: 8px; border-top: 1
 .dist li.me .L { color: var(--text); }
 .dist li.me .track > span { background: var(--accent); }
 .dist .k { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Vurgular */
+.class-row .time { display: flex; flex-direction: column; line-height: 1.2; }
+.class-row .time .end { font-weight: 400; font-size: .78rem; color: var(--muted); }
+.row.hl, .row.hl-soon { background: var(--accent-soft); border-radius: 10px; padding-left: 10px; padding-right: 10px; border-top-color: transparent; }
+.row.hl-soon { background: var(--warn-soft); }
+.row.hl .pill { background: var(--accent); color: #fff; margin-top: 4px; }
+.grades.att tbody tr { cursor: default; }
+.grades.att tbody tr:hover { background: none; }
+.grades tr.hl-risk td { background: var(--risk-soft); }
+.grades tr.hl-risk td:first-child { border-radius: 8px 0 0 8px; }
+.grades tr.hl-risk td:last-child { border-radius: 0 8px 8px 0; }
+.left { font-weight: 700; white-space: nowrap; }
+.left.warn { color: var(--warn); }
+.left.risk { color: var(--risk); }
+.bar.thin { height: 4px; margin-top: 6px; max-width: 160px; }

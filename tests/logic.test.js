@@ -26,3 +26,11 @@ test("checkAdd: ön koşul", () => { const e = L.checkAdd({ code: "CENG 203", cr
 test("checkAdd: zaten alınmış", () => assert.equal(L.checkAdd({ code: "MAT 221", credits: 1, prereq: null, slots: [] }, ENROLLED, [], 24)[0].type, "zaten"));
 test("currentAverage", () => { assert.equal(L.currentAverage([{score:60,weight:40},{score:null,weight:60}]), 60); assert.equal(L.currentAverage([{score:60,weight:40},{score:80,weight:10},{score:null,weight:50}]), 64); assert.equal(L.currentAverage([{score:null,weight:40}]), null); });
 test("letterGrade", () => { assert.equal(L.letterGrade(92), "AA"); assert.equal(L.letterGrade(84), "BA"); assert.equal(L.letterGrade(45), "FF"); assert.equal(L.letterGrade(null), "—"); });
+const C = [{ start: "08:40", end: "10:30" }, { start: "13:40", end: "16:30" }];
+test("classNow: derste", () => assert.deepEqual(L.classNow(C, new Date("2026-12-15T09:00")), { index: 0, kind: "now", minutes: 90 }));
+test("classNow: arada sıradaki", () => assert.deepEqual(L.classNow(C, new Date("2026-12-15T13:15")), { index: 1, kind: "next", minutes: 25 }));
+test("classNow: gün bitti", () => assert.equal(L.classNow(C, new Date("2026-12-15T17:00")), null));
+test("hoursLeft: en az kalan", () => assert.deepEqual(L.hoursLeft({ theoreticalUsed: 7, theoreticalLimit: 12, labUsed: 3, labLimit: 6, entered: true }), { left: 3, level: "warn" }));
+test("hoursLeft: risk", () => assert.equal(L.hoursLeft({ theoreticalUsed: 9, theoreticalLimit: 12, labUsed: 0, labLimit: 0, entered: true }).level, "risk"));
+test("hoursLeft: yoklama yok", () => assert.equal(L.hoursLeft({ theoreticalUsed: 0, theoreticalLimit: 12, labUsed: 0, labLimit: 0, entered: false }), null));
+test("isSoon", () => { assert.equal(L.isSoon(new Date("2026-12-20T10:00"), new Date("2026-12-15T09:00")), true); assert.equal(L.isSoon(new Date("2027-01-08T10:00"), new Date("2026-12-15T09:00")), false); });

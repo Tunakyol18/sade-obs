@@ -53,9 +53,16 @@ const VIEWS = {
     const classes = todayClasses(SCHEDULE_DATA, NOW);
     let classesHtml;
     if (classes.length) {
-      classesHtml = `<ul class="list">${classes.map(e => `<li><button type="button" class="row" data-class="${SCHEDULE_DATA.indexOf(e)}">
-        <span class="time">${e.start}</span><span class="grow"><span class="code">${e.code}</span> <span class="muted">${e.name}</span></span>
-        <span class="small muted">${e.room}</span></button></li>`).join("")}</ul>`;
+      const st = classNow(classes, NOW);
+      const dur = m => m >= 60 ? `${Math.floor(m / 60)} sa ${m % 60 ? (m % 60) + " dk" : ""}`.trim() : `${m} dk`;
+      classesHtml = `<ul class="list">${classes.map((e, i) => {
+        const hit = st && st.index === i;
+        const tag = hit ? (st.kind === "now" ? `<span class="pill">Şimdi · ${dur(st.minutes)} kaldı</span>` : `<span class="pill">Sıradaki · ${dur(st.minutes)} sonra</span>`) : "";
+        return `<li><button type="button" class="row class-row${hit ? " hl" : ""}" data-class="${SCHEDULE_DATA.indexOf(e)}">
+          <span class="time">${e.start}<span class="end">${e.end}</span></span>
+          <span class="grow"><span class="code">${e.code}</span> <span class="small muted">· ${e.room}</span><br><span class="small muted">${e.name}</span>${tag ? `<br>${tag}` : ""}</span>
+          <span class="chev" aria-hidden="true">›</span></button></li>`;
+      }).join("")}</ul>`;
     } else {
       let i = weekdayIndex(NOW) + 1; if (i > 4) i = 0;
       classesHtml = `<p class="empty">Bugün dersin yok. Sıradaki ders günün: <strong>${DAY_NAMES[i]}</strong>.</p>`;
@@ -64,13 +71,13 @@ const VIEWS = {
     const ex = nextExam(EXAMS_DATA, NOW);
     const examHtml = ex
       ? `<p class="big">${ex.code} · ${ex.type}</p><p class="muted">${fmtDateLong(new Date(ex.date))}, ${fmtTime(new Date(ex.date))} · ${ex.room || "Salon açıklanmadı"}</p>
-         <span class="pill">${relDays(daysUntil(new Date(ex.date), NOW))}</span>`
+         <span class="pill${isSoon(new Date(ex.date), NOW) ? " warn" : ""}">${relDays(daysUntil(new Date(ex.date), NOW))}</span>`
       : `<p class="empty">Yakında sınav yok.</p>`;
 
-    const risky = attendanceRisks().filter(x => x.r.level !== "ok");
-    const riskHtml = risky.length ? `<section class="card"><h2>Devamsızlık <a class="small" href="#devamsizlik" style="text-transform:none;letter-spacing:0;float:right">Tümü ›</a></h2>${risky.map(x => `
-      <div class="row"><div class="grow"><span class="code">${x.course.code}</span> <span class="muted small">${x.kind}</span>
-      ${x.r.level === "risk" ? `<span class="pill risk">Limite yakın</span>` : ""}${riskBar(x.r)}</div></div>`).join("")}</section>` : "";
+    const risky = COURSES_DATA.map(c => ({ c, h: hoursLeft(c.attendance) })).filter(x => x.h && x.h.level !== "ok").sort((x, y) => x.h.left - y.h.left);
+    const riskHtml = risky.length ? `<section class="card"><h2>Devamsızlık <a class="small" href="#devamsizlik" style="text-transform:none;letter-spacing:0;float:right">Tümü ›</a></h2>
+      <ul class="list">${risky.map(x => `<li class="row"><span class="grow"><span class="code">${x.c.code}</span> <span class="small muted">${x.c.name}</span></span>
+        <span class="left ${x.h.level}">${x.h.level === "risk" ? "⚠ " : ""}${x.h.left} saat kaldı</span></li>`).join("")}</ul></section>` : "";
 
     const ann = ANNOUNCEMENTS_DATA[0];
     return `<p class="muted">Merhaba ${STUDENT_DATA.firstName} · ${fmtDateLong(NOW)}</p>
@@ -145,9 +152,9 @@ const VIEWS = {
 
   sinavlar() {
     const s = splitExams(EXAMS_DATA, NOW);
-    const item = e => { const d = new Date(e.date); return `<li class="row"><span class="grow"><span class="code">${e.code}</span> · ${e.type}<br>
+    const item = e => { const d = new Date(e.date); return `<li class="row${isSoon(d, NOW) ? " hl-soon" : ""}"><span class="grow"><span class="code">${e.code}</span> · ${e.type}<br>
       <span class="small muted">${fmtDateLong(d)}, ${fmtTime(d)} · ${e.room || "Salon açıklanmadı"}</span></span>
-      ${daysUntil(d, NOW) >= 0 ? `<span class="pill">${relDays(daysUntil(d, NOW))}</span>` : ""}</li>`; };
+      ${daysUntil(d, NOW) >= 0 ? `<span class="pill${isSoon(d, NOW) ? " warn" : ""}">${isSoon(d, NOW) ? "⏰ " : ""}${relDays(daysUntil(d, NOW))}</span>` : ""}</li>`; };
     return `<section class="card"><h2>Yaklaşan</h2>${s.upcoming.length ? `<ul class="list">${s.upcoming.map(item).join("")}</ul>` : `<p class="empty">Yaklaşan sınav yok.</p>`}</section>
       ${s.pending.length ? `<section class="card"><details><summary>Tarihi henüz açıklanmadı (${s.pending.length})</summary>
         <ul class="list">${s.pending.map(e => `<li class="row"><span class="grow"><span class="code">${e.code}</span> · ${e.type}</span><span class="pill grey">Bekleniyor</span></li>`).join("")}</ul></details></section>` : ""}
@@ -155,14 +162,26 @@ const VIEWS = {
   },
 
   devamsizlik() {
-    return `<section class="card"><ul class="list">${COURSES_DATA.map(c => {
-      if (!c.attendance.entered) return `<li class="row"><span class="grow"><span class="code">${c.code}</span><br><span class="small muted">Yoklama henüz girilmedi</span></span></li>`;
-      const t = attendanceRisk(c.attendance.theoreticalUsed, c.attendance.theoreticalLimit);
-      const l = attendanceRisk(c.attendance.labUsed, c.attendance.labLimit);
-      return `<li class="row"><span class="grow"><span class="code">${c.code}</span> <span class="small muted">${c.name}</span>
-        ${t ? `<div class="small" style="margin-top:6px">Teorik</div>${riskBar(t)}` : ""}
-        ${l ? `<div class="small" style="margin-top:6px">Uygulama</div>${riskBar(l)}` : ""}</span></li>`;
-    }).join("")}</ul></section><p class="small muted">Limiti aşarsan dersten devamsızlıktan kalırsın.</p>`;
+    const frac = (u, l) => l ? `${u}/${l}` : `<span class="muted">–</span>`;
+    const order = { risk: 0, warn: 1, ok: 2 };
+    const rows = [...COURSES_DATA].sort((x, y) => {
+      const a = hoursLeft(x.attendance), b = hoursLeft(y.attendance);
+      return (a ? order[a.level] : 3) - (b ? order[b.level] : 3) || (a?.left ?? 99) - (b?.left ?? 99);
+    }).map(c => {
+      const at = c.attendance, h = hoursLeft(at);
+      const worst = [attendanceRisk(at.theoreticalUsed, at.theoreticalLimit), attendanceRisk(at.labUsed, at.labLimit)].filter(Boolean).sort((p, q) => q.ratio - p.ratio)[0];
+      const left = !at.entered ? `<span class="small muted">Yoklama girilmedi</span>`
+        : `<span class="left ${h.level}">${h.level === "risk" ? "⚠ " : ""}${h.left} saat</span>`;
+      return `<tr class="${h && h.level === "risk" ? "hl-risk" : ""}">
+        <td class="course"><span class="code">${c.code}</span><span class="name">${c.name}</span>
+          ${at.entered && worst ? `<div class="bar thin ${worst.level === "ok" ? "" : worst.level}"><span style="width:${Math.min(100, worst.ratio * 100)}%"></span></div>` : ""}</td>
+        <td class="n">${at.entered ? frac(at.theoreticalUsed, at.theoreticalLimit) : "–"}</td>
+        <td class="n">${at.entered ? frac(at.labUsed, at.labLimit) : "–"}</td>
+        <td class="n">${left}</td></tr>`;
+    }).join("");
+    return `<div class="card tt-wrap"><table class="grades att"><thead><tr><th>Ders</th><th class="n">Teorik</th><th class="n">Uyg.</th><th class="n">Kalan hak</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+      <p class="small muted">Sıralama: en riskli ders üstte. Limiti aşarsan dersten devamsızlıktan kalırsın.</p>`;
   },
 
   daha(sub) {

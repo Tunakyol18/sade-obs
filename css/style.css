@@ -219,37 +219,46 @@ table.simple th, table.simple td { text-align: left; padding: 8px; border-top: 1
 .grades .course .code { display: block; }
 .grades .course .name { display: block; font-size: .8rem; color: var(--muted); }
 .grades .chev { width: 1%; color: var(--muted); }
+.grades .course .extra { display: block; font-size: .78rem; margin-top: 2px; }
+.grades tr.static { cursor: default; }
+.grades tr.static:hover { background: none; }
+@media (min-width: 700px) { .grades .course .extra { display: none; } }
 .grades .wide { display: none; }
 @media (min-width: 700px) {
   .grades .wide { display: table-cell; }
   .grades th, .grades td { padding-left: 10px; padding-right: 10px; }
 }
 
-/* Haftalık tablo */
-.tt { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
-.tt th { font-size: .72rem; color: var(--muted); font-weight: 600; padding: 6px 2px; text-align: center; }
-.tt th.t { width: 42px; text-align: left; font-variant-numeric: tabular-nums; }
-.tt thead th.today { color: var(--accent); }
-.tt td { vertical-align: top; padding: 0; border-radius: 6px; }
-.tt .cell {
-  display: flex; flex-direction: column; width: 100%; min-height: 44px; padding: 5px 4px; text-align: left;
-  border: 0; border-left: 3px solid var(--accent); border-radius: 6px; background: var(--surface);
+/* Haftalık program: günler sütun, saat kartın içinde */
+.week-cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 8px 0; }
+.wk-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.wk-col h3 { margin: 0 0 2px; padding: 6px 0; text-align: center; font-size: .78rem; color: var(--muted); border-bottom: 2px solid var(--line); }
+.wk-col.today h3 { color: var(--accent); border-bottom-color: var(--accent); }
+.wk-card {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 44px; padding: 6px 5px; text-align: left;
+  border: 0; border-top: 3px solid var(--accent); border-radius: 8px; background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--line); color: inherit; font: inherit; cursor: pointer; overflow: hidden;
 }
-.tt .cell.lab { border-left-color: var(--ok); }
-.tt .cell .code { font-size: .72rem; line-height: 1.2; }
-.tt .cell .code > span { display: block; }
-.tt .cell .room, .tt .cell .until { font-size: .62rem; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wk-card.lab { border-top-color: var(--ok); }
+.wk-card .time { font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.wk-card .time .end { display: block; font-weight: 400; color: var(--muted); font-size: .7rem; }
+.wk-card .time .end::before { content: "– "; }
+.wk-card .code { font-size: .74rem; line-height: 1.2; margin-top: 2px; }
+.wk-card .code > span { display: block; }
+.wk-card .room { font-size: .66rem; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wk-empty { text-align: center; color: var(--muted); padding: 8px 0; }
 .narrow-only { display: inline; }
 @media (min-width: 700px) {
   .narrow-only { display: none; }
-  .tt { border-spacing: 6px; }
-  .tt th { font-size: .82rem; }
-  .tt th.t { width: 60px; }
-  .tt .cell { padding: 8px; }
-  .tt .cell .code { font-size: .9rem; }
-  .tt .cell .code > span { display: inline; }
-  .tt .cell .room, .tt .cell .until { font-size: .78rem; }
+  .week-cols { gap: 10px; }
+  .wk-col { gap: 8px; }
+  .wk-col h3 { font-size: .9rem; }
+  .wk-card { padding: 10px; }
+  .wk-card .time { font-size: .95rem; }
+  .wk-card .time .end { display: inline; font-size: .95rem; }
+  .wk-card .code { font-size: .95rem; }
+  .wk-card .code > span { display: inline; }
+  .wk-card .room { font-size: .8rem; }
 }
 
 /* Program görünüm anahtarı */

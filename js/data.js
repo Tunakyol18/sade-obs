@@ -23,14 +23,14 @@ const STUDENT_DATA = {
 
 const COURSES_DATA = [
   { code: "SENG 213", name: "İnsan Bilgisayar Etkileşimi", instructor: "Dr. Öğr. Üyesi Can Arslan", credits: 3,
-    grades: [{ label: "Vize", score: 62, weight: 40, avg: 64.5 }, { label: "Final", score: 74, weight: 60, avg: 66.8 }],
+    grades: [{ label: "Vize", score: 62, weight: 30, avg: 64.5 }, { label: "Proje", score: 85, weight: 20, avg: 78.2 }, { label: "Final", score: 74, weight: 50, avg: 66.8 }],
     dist: { AA: 4, BA: 7, BB: 9, CB: 11, CC: 14, DC: 6, DD: 5, FF: 4 },
     attendance: { theoreticalUsed: 3, theoreticalLimit: 12, labUsed: 0, labLimit: 0, entered: true } },
   { code: "SENG 211", name: "Nesne Tabanlı Programlama", instructor: "Öğr. Gör. Murat Demir", credits: 4,
-    grades: [{ label: "Vize", score: 58, weight: 30, avg: 61.2 }, { label: "Uygulama", score: null, weight: 20, avg: null }, { label: "Final", score: null, weight: 50, avg: null }],
+    grades: [{ label: "Vize", score: 58, weight: 30, avg: 61.2 }, { label: "Proje", score: null, weight: 20, avg: null }, { label: "Final", score: null, weight: 50, avg: null }],
     attendance: { theoreticalUsed: 0, theoreticalLimit: 12, labUsed: 1, labLimit: 6, entered: true } },
   { code: "CENG 201", name: "Veri Yapıları ve Algoritmalar", instructor: "Dr. Öğr. Üyesi Selin Aydın", credits: 3,
-    grades: [{ label: "Vize", score: 49, weight: 40, avg: 52.8 }, { label: "Final", score: 58, weight: 60, avg: 55.4 }],
+    grades: [{ label: "Vize", score: 49, weight: 30, avg: 52.8 }, { label: "Ödev", score: 70, weight: 10, avg: 71.0 }, { label: "Final", score: 58, weight: 60, avg: 55.4 }],
     dist: { AA: 2, BA: 3, BB: 5, CB: 7, CC: 12, DC: 10, DD: 9, FF: 14 },
     attendance: { theoreticalUsed: 7, theoreticalLimit: 12, labUsed: 3, labLimit: 6, entered: true } },
   { code: "MAT 201", name: "Ayrık Matematik", instructor: "Prof. Dr. Ayşe Çelik", credits: 3,
@@ -113,4 +113,20 @@ const OPEN_COURSES = [
 /* Daha önce geçilen dersler (ön koşul kontrolü için). */
 const PASSED_COURSES = ["CENG 101", "CENG 102", "MAT 101", "MAT 102", "PHYS 101", "ENG 101", "SENG 101"];
 
-if (typeof module !== "undefined") module.exports = { STUDENT_DATA, COURSES_DATA, SCHEDULE_DATA, EXAMS_DATA, CALENDAR_DATA, ANNOUNCEMENTS_DATA, PAYMENTS_DATA, OPEN_COURSES, PASSED_COURSES };
+/* Geçmiş dönemler (transkript). */
+const PAST_TERMS = [
+  { term: "2025-2026 Bahar", gpa: 2.58, courses: [
+    { code: "CENG 102", name: "Programlamaya Giriş II", credits: 4, letter: "CB" },
+    { code: "MAT 102", name: "Matematik II", credits: 4, letter: "DC" },
+    { code: "PHYS 102", name: "Fizik II", credits: 4, letter: "FF" },
+    { code: "ENG 102", name: "İngilizce II", credits: 3, letter: "BB" },
+    { code: "SENG 102", name: "Yazılım Mühendisliğine Giriş", credits: 3, letter: "BA" } ] },
+  { term: "2025-2026 Güz", gpa: 2.71, courses: [
+    { code: "CENG 101", name: "Programlamaya Giriş I", credits: 4, letter: "BB" },
+    { code: "MAT 101", name: "Matematik I", credits: 4, letter: "CC" },
+    { code: "PHYS 101", name: "Fizik I", credits: 4, letter: "DD" },
+    { code: "ENG 101", name: "İngilizce I", credits: 3, letter: "BA" },
+    { code: "SENG 101", name: "Yazılım Mühendisliği Oryantasyon", credits: 1, letter: "AA" } ] }
+];
+
+if (typeof module !== "undefined") module.exports = { STUDENT_DATA, COURSES_DATA, SCHEDULE_DATA, EXAMS_DATA, CALENDAR_DATA, ANNOUNCEMENTS_DATA, PAYMENTS_DATA, OPEN_COURSES, PASSED_COURSES, PAST_TERMS };

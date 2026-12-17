@@ -51,7 +51,7 @@ a { color: var(--accent); }
 /* ---------- Gezinme: mobilde alt çubuk ---------- */
 .tabs {
   position: fixed; inset: auto 0 0 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(6, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   background: var(--surface); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -303,6 +303,54 @@ table.simple th, table.simple td { text-align: left; padding: 8px; border-top: 1
 .dist li.me .L { color: var(--text); }
 .dist li.me .track > span { background: var(--accent); }
 .dist .k { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Ana Sayfa: renkli kartlar */
+.t-blue { --c: #2f6fe0; } .t-green { --c: #2e9e5b; } .t-purple { --c: #7a56d6; }
+.t-orange { --c: #e8890c; } .t-pink { --c: #d9456b; } .t-teal { --c: #12a0a0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.page.home { padding-top: 0; }
+.hero {
+  margin: 0 -16px 12px; padding: 16px 16px 50px; min-height: 112px; color: var(--text);
+  background: linear-gradient(90deg, var(--bg) 0%, var(--bg) 52%, transparent 90%), url("../img/kampus.jpg") right bottom / cover no-repeat;
+}
+[data-theme="dark"] .hero { background: linear-gradient(90deg, var(--bg) 0%, var(--bg) 52%, rgba(15,20,28,.5) 90%), url("../img/kampus.jpg") right bottom / cover no-repeat; }
+@media (min-width: 768px) { .hero { margin-left: 0; margin-right: 0; border-radius: 16px; } }
+.hero p { margin: 2px 0; color: var(--muted); max-width: 78%; }
+.hero .hero-hi { margin: 0 0 6px; font-size: 1.45rem; text-transform: none; letter-spacing: 0; color: var(--text); font-weight: 600; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: -38px 0 8px; position: relative; }
+.stat {
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 12px; text-decoration: none; color: var(--text); min-width: 0;
+  background: color-mix(in srgb, var(--c) 11%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 18%, var(--line));
+}
+.s-ico, .q-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; font-size: 1.05rem; flex: none;
+  background: color-mix(in srgb, var(--c) 18%, var(--surface)); }
+.s-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.s-label { font-size: .8rem; color: var(--muted); }
+.s-val { font-size: 1rem; font-weight: 800; line-height: 1.2; }
+.s-val small { font-size: .75rem; font-weight: 500; color: var(--muted); }
+.qa-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.qa {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 88px; padding: 10px 4px;
+  border-radius: 14px; text-decoration: none; color: var(--text); text-align: center; font-size: .85rem; font-weight: 600;
+  background: color-mix(in srgb, var(--c) 11%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 18%, var(--line));
+}
+.stat:hover, .qa:hover { background: color-mix(in srgb, var(--c) 18%, var(--surface)); }
+.card h2 .more { float: right; text-transform: none; letter-spacing: 0; font-weight: 600; font-size: .8rem; text-decoration: none; }
+.two-col { display: grid; gap: 0 12px; }
+@media (min-width: 700px) { .two-col { grid-template-columns: 1fr 1fr; } .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+.ann { display: flex; gap: 10px; padding: 8px 0; align-items: flex-start; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-top: 6px; flex: none; }
+.dot.new { background: #e5484d; }
+.adv { display: flex; gap: 12px; align-items: flex-start; }
+
+.cdot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+.cdot.done { background: var(--line); }
+.cname { font-size: .95rem; }
+.class-row { padding: 7px 0; min-height: 0; }
+.class-row.hl { padding-left: 8px; padding-right: 8px; }
+.home .card { padding: 12px 14px; margin: 8px 0; }
+.home .card h2 { margin-bottom: 4px; }
+.qa { min-height: 72px; gap: 6px; }
 
 /* Vurgular */
 .class-row .time { display: flex; flex-direction: column; line-height: 1.2; }

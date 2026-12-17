@@ -57,10 +57,11 @@ const VIEWS = {
       const dur = m => m >= 60 ? `${Math.floor(m / 60)} sa ${m % 60 ? (m % 60) + " dk" : ""}`.trim() : `${m} dk`;
       classesHtml = `<ul class="list">${classes.map((e, i) => {
         const hit = st && st.index === i;
+        const past = st ? i < st.index : true;
         const tag = hit ? (st.kind === "now" ? `<span class="pill">Şimdi · ${dur(st.minutes)} kaldı</span>` : `<span class="pill">Sıradaki · ${dur(st.minutes)} sonra</span>`) : "";
         return `<li><button type="button" class="row class-row${hit ? " hl" : ""}" data-class="${SCHEDULE_DATA.indexOf(e)}">
-          <span class="time">${e.start}<span class="end">${e.end}</span></span>
-          <span class="grow"><span class="code">${e.code}</span> <span class="small muted">· ${e.room}</span><br><span class="small muted">${e.name}</span>${tag ? `<br>${tag}` : ""}</span>
+          <span class="cdot${past ? " done" : ""}" aria-hidden="true"></span>
+          <span class="grow"><strong class="cname">${e.name}</strong><br><span class="small muted">${e.code} · ${e.room} · ${e.start}–${e.end}</span>${tag ? `<br>${tag}` : ""}</span>
           <span class="chev" aria-hidden="true">›</span></button></li>`;
       }).join("")}</ul>`;
     } else {
@@ -79,12 +80,41 @@ const VIEWS = {
       <ul class="list">${risky.map(x => `<li class="row"><span class="grow"><span class="code">${x.c.code}</span> <span class="small muted">${x.c.name}</span></span>
         <span class="left ${x.h.level}">${x.h.level === "risk" ? "⚠ " : ""}${x.h.left} saat kaldı</span></li>`).join("")}</ul></section>` : "";
 
-    const ann = ANNOUNCEMENTS_DATA[0];
-    return `<p class="muted">Merhaba ${STUDENT_DATA.firstName} · ${fmtDateLong(NOW)}</p>
-      <section class="card"><h2>Bugünkü dersler</h2>${classesHtml}</section>
+    const S = STUDENT_DATA;
+    const stat = (href, cls, ico, label, value, sub = "") => `<a class="stat ${cls}" href="${href}">
+      <span class="s-ico" aria-hidden="true">${ico}</span>
+      <span class="s-txt"><span class="s-label">${label}</span><span class="s-val">${value}${sub ? `<small> ${sub}</small>` : ""}</span></span>
+      <span class="chev" aria-hidden="true">›</span></a>`;
+    const quick = (href, cls, ico, label) => `<a class="qa ${cls}" href="${href}"><span class="q-ico" aria-hidden="true">${ico}</span><span>${label}</span></a>`;
+    const anns = ANNOUNCEMENTS_DATA.slice(0, 3).map((a, i) => `<li class="ann"><span class="dot ${i === 0 ? "new" : ""}" aria-hidden="true"></span>
+      <span class="grow">${a.title}<br><span class="small muted">${fmtNum(parseDay(a.date))}</span></span></li>`).join("");
+    return `<section class="hero">
+        <h2 class="hero-hi">Merhaba ${S.firstName} <span aria-hidden="true">👋</span></h2>
+        <p>${S.department} · ${S.grade}</p>
+      </section>
+      <div class="stats-grid">
+        ${stat("#program", "t-blue", "📖", "Kayıtlı ders", COURSES_DATA.length)}
+        ${stat("#notlar", "t-green", "📊", "AGNO", S.agno.toFixed(2).replace(".", ","), "/ 4,00")}
+        ${stat("#daha/profil", "t-purple", "🎓", "Sınıf", S.grade)}
+        ${stat("#daha/takvim", "t-orange", "📅", "Dönem", S.term.replace(/-20(\d\d)/, "–$1"))}
+      </div>
+      <section class="card"><h2>Bugünkü dersler <a class="more" href="#program">Tüm ders programı ›</a></h2>${classesHtml}</section>
+      <section class="card"><h2>Hızlı işlemler</h2><div class="qa-grid">
+        ${quick("#daha/kayit", "t-blue", "📖", "Ders Kayıt")}
+        ${quick("#notlar", "t-purple", "📝", "Not Listesi")}
+        ${quick("#sinavlar", "t-orange", "⏰", "Sınavlar")}
+        ${quick("#devamsizlik", "t-teal", "✅", "Devamsızlık")}
+        ${quick("#daha/takvim", "t-pink", "🗓️", "Takvim")}
+        ${quick("#daha/harc", "t-green", "💳", "Harç")}
+      </div></section>
       <section class="card"><h2>Sıradaki sınav</h2>${examHtml}</section>
       ${riskHtml}
-      ${ann ? `<section class="card"><h2>Son duyuru</h2><p>${ann.title}</p><p class="small muted">${fmtNum(parseDay(ann.date))}</p></section>` : ""}`;
+      <div class="two-col">
+        <section class="card"><h2>Duyurular <a class="more" href="#daha">Tümü ›</a></h2><ul class="list">${anns}</ul></section>
+        <section class="card"><h2>Danışmanım <a class="more" href="#daha/profil">Detay ›</a></h2>
+          <div class="adv"><span class="avatar sm" aria-hidden="true">${S.advisor.name.split(" ").filter(w => w[0] === w[0].toUpperCase()).slice(-2).map(w => w[0]).join("")}</span>
+          <span class="grow"><strong>${S.advisor.name}</strong><br><a class="small" href="mailto:${S.advisor.email}">✉ ${S.advisor.email}</a><br><span class="small muted">📍 ${S.advisor.office}</span></span></div></section>
+      </div>`;
   },
 
   program() {
@@ -99,7 +129,7 @@ const VIEWS = {
       </div>`;
     if (programMode === "gun") {
       const days = DAY_SHORT.map((d, i) => `<button type="button" data-day="${i}" aria-pressed="${i === programDay}">${d}</button>`).join("");
-      return `${toggle}<div class="days" role="group" aria-label="Gün seç">${days}</div>
+      return `<a class="back" href="#daha">‹ Daha</a>${toggle}<div class="days" role="group" aria-label="Gün seç">${days}</div>
         <section class="card"><h2>${DAY_NAMES[programDay]}${programDay === today ? " · bugün" : ""}</h2>${rowsOf(sorted(programDay))}</section>`;
     }
     const cols = DAY_SHORT.map((d, i) => `<div class="wk-col${i === today ? " today" : ""}" role="listitem">
@@ -108,7 +138,7 @@ const VIEWS = {
         <span class="time">${e.start}<span class="end">${e.end}</span></span>
         <span class="code">${e.code.split(" ").map(x => `<span>${x}</span>`).join(" ")}</span>
         <span class="room">${e.room}</span></button>`).join("") || `<span class="wk-empty">—</span>`}</div>`).join("");
-    return `${toggle}<div class="week-cols" role="list">${cols}</div>
+    return `<a class="back" href="#daha">‹ Daha</a>${toggle}<div class="week-cols" role="list">${cols}</div>
       <p class="small muted">Derse dokun: hoca ve salon bilgisi. Yeşil: uygulama/lab.</p>`;
   },
 
@@ -186,7 +216,7 @@ const VIEWS = {
 
   daha(sub) {
     if (sub && SUBPAGES[sub]) return `<a class="back" href="#daha">‹ Daha</a>` + SUBPAGES[sub].render();
-    return `<section class="card"><ul class="list">${Object.entries(SUBPAGES).map(([k, p]) => `<li><a class="row" href="#daha/${k}">
+    return `<section class="card"><ul class="list"><li><a class="row" href="#program"><span class="grow">Ders Programı</span><span class="chev" aria-hidden="true">›</span></a></li>${Object.entries(SUBPAGES).map(([k, p]) => `<li><a class="row" href="#daha/${k}">
       <span class="grow">${p.title}</span><span class="chev" aria-hidden="true">›</span></a></li>`).join("")}
       <li><a class="row" href="notlar.html"><span class="grow">Tasarım Notları <span class="small muted">(HCI dersi)</span></span><span class="chev" aria-hidden="true">›</span></a></li></ul></section>`;
   }
@@ -366,10 +396,12 @@ function render() {
   const key = VIEWS[tab] ? tab : "bugun";
   document.getElementById("view").innerHTML = VIEWS[key](sub);
   const title = key === "daha" && SUBPAGES[sub] ? SUBPAGES[sub].title : TITLES[key];
-  document.getElementById("title").textContent = title;
+  const h1 = document.getElementById("title");
+  h1.textContent = title; h1.classList.toggle("sr-only", key === "bugun");
+  document.querySelector(".page").classList.toggle("home", key === "bugun");
   document.title = `${title} · OBS`;
   document.querySelectorAll("[data-tab]").forEach(a => {
-    if (a.dataset.tab === key) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    if (a.dataset.tab === (key === "program" ? "daha" : key)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
 }
 

@@ -9,6 +9,24 @@ let programMode = localStorage.getItem("obs-program") || (matchMedia("(min-width
 let gradesTerm = STUDENT_DATA.term;
 const INITIALS = STUDENT_DATA.name.split(" ").map(w => w[0]).join("").slice(0, 2);
 
+/* Çizgi simgeler (emoji yerine; her cihazda aynı görünür). */
+const svg = d => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  book: svg('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>'),
+  chart: svg('<path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/>'),
+  cap: svg('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>'),
+  calendar: svg('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'),
+  register: svg('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M12 10v6M9 13h6"/>'),
+  pen: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  check: svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l3 3 5-6"/>'),
+  card: svg('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'),
+  mail: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
+  pin: svg('<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>'),
+  alert: svg('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/>'),
+  ok: svg('<path d="M5 12.5l4.5 4.5L19 7"/>'),
+};
+
 /* Ders kaydı taslağı (danışman onayına kadar sadece bu oturumda). */
 const slotsOf = code => SCHEDULE_DATA.filter(e => e.code === code).map(e => [e.dayIndex, e.start, e.end]);
 const reg = {
@@ -88,7 +106,7 @@ const VIEWS = {
     const risky = COURSES_DATA.map(c => ({ c, h: hoursLeft(c.attendance) })).filter(x => x.h && x.h.level !== "ok").sort((x, y) => x.h.left - y.h.left);
     const riskHtml = risky.length ? `<section class="card"><h2>${T("nav_devamsizlik")} <a class="small" href="#devamsizlik" style="text-transform:none;letter-spacing:0;float:right">${T("all")} ›</a></h2>
       <ul class="list">${risky.map(x => `<li class="row"><span class="grow"><span class="code">${x.c.code}</span> <span class="small muted">${X(x.c.name)}</span></span>
-        <span class="left ${x.h.level}">${x.h.level === "risk" ? "⚠ " : ""}${T("hoursLeftLong", { n: x.h.left })}</span></li>`).join("")}</ul></section>` : "";
+        <span class="left ${x.h.level}">${x.h.level === "risk" ? ICON.alert : ""}${T("hoursLeftLong", { n: x.h.left })}</span></li>`).join("")}</ul></section>` : "";
 
     const S = STUDENT_DATA;
     const stat = (href, cls, ico, label, value, sub = "") => `<a class="stat ${cls}" href="${href}">
@@ -99,23 +117,23 @@ const VIEWS = {
     const anns = ANNOUNCEMENTS_DATA.slice(0, 3).map((a, i) => `<li class="ann"><span class="dot ${i === 0 ? "new" : ""}" aria-hidden="true"></span>
       <span class="grow">${X(a.title)}<br><span class="small muted">${fmtNum(parseDay(a.date))}</span></span></li>`).join("");
     return `<section class="hero">
-        <h2 class="hero-hi">${T("hello", { name: S.firstName })} <span aria-hidden="true">👋</span></h2>
+        <h2 class="hero-hi">${T("hello", { name: S.firstName })}</h2>
         <p>${X(S.department)} · ${XYear(S.grade)}</p>
       </section>
       <div class="stats-grid">
-        ${stat("#program", "t-blue", "📖", T("enrolled"), COURSES_DATA.length)}
-        ${stat("#notlar", "t-green", "📊", T("gpa"), dec(S.agno), "/ " + dec(4))}
-        ${stat("#daha/profil", "t-purple", "🎓", T("year"), XYear(S.grade))}
-        ${stat("#daha/takvim", "t-orange", "📅", T("term"), XTerm(S.term).replace(/-20(\d\d)/, "–$1"))}
+        ${stat("#program", "t-blue", ICON.book, T("enrolled"), COURSES_DATA.length)}
+        ${stat("#notlar", "t-green", ICON.chart, T("gpa"), dec(S.agno), "/ " + dec(4))}
+        ${stat("#daha/profil", "t-purple", ICON.cap, T("year"), XYear(S.grade))}
+        ${stat("#daha/takvim", "t-orange", ICON.calendar, T("term"), XTerm(S.term).replace(/-20(\d\d)/, "–$1"))}
       </div>
       <section class="card"><h2>${T("todayClasses")} <a class="more" href="#program">${T("allSchedule")} ›</a></h2>${classesHtml}</section>
       <section class="card"><h2>${T("quick")}</h2><div class="qa-grid">
-        ${quick("#daha/kayit", "t-blue", "📖", T("qaReg"))}
-        ${quick("#notlar", "t-purple", "📝", T("qaGrades"))}
-        ${quick("#sinavlar", "t-orange", "⏰", T("qaExams"))}
-        ${quick("#devamsizlik", "t-teal", "✅", T("qaAbs"))}
-        ${quick("#daha/takvim", "t-pink", "🗓️", T("qaCal"))}
-        ${quick("#daha/harc", "t-green", "💳", T("qaFees"))}
+        ${quick("#daha/kayit", "t-blue", ICON.register, T("qaReg"))}
+        ${quick("#notlar", "t-purple", ICON.pen, T("qaGrades"))}
+        ${quick("#sinavlar", "t-orange", ICON.clock, T("qaExams"))}
+        ${quick("#devamsizlik", "t-teal", ICON.check, T("qaAbs"))}
+        ${quick("#daha/takvim", "t-pink", ICON.calendar, T("qaCal"))}
+        ${quick("#daha/harc", "t-green", ICON.card, T("qaFees"))}
       </div></section>
       <section class="card"><h2>${T("nextExam")}</h2>${examHtml}</section>
       ${riskHtml}
@@ -123,7 +141,7 @@ const VIEWS = {
         <section class="card"><h2>${T("announcements")} <a class="more" href="#daha">${T("all")} ›</a></h2><ul class="list">${anns}</ul></section>
         <section class="card"><h2>${T("advisor")} <a class="more" href="#daha/profil">${T("detail")} ›</a></h2>
           <div class="adv"><span class="avatar sm" aria-hidden="true">${S.advisor.name.split(" ").filter(w => w[0] === w[0].toUpperCase()).slice(-2).map(w => w[0]).join("")}</span>
-          <span class="grow"><strong>${X(S.advisor.name)}</strong><br><a class="small" href="mailto:${S.advisor.email}">✉ ${S.advisor.email}</a><br><span class="small muted">📍 ${X(S.advisor.office)}</span></span></div></section>
+          <span class="grow"><strong>${X(S.advisor.name)}</strong><br><a class="small" href="mailto:${S.advisor.email}">${ICON.mail} ${S.advisor.email}</a><br><span class="small muted">${ICON.pin} ${X(S.advisor.office)}</span></span></div></section>
       </div>`;
   },
 
@@ -194,7 +212,7 @@ const VIEWS = {
     const s = splitExams(EXAMS_DATA, NOW);
     const item = e => { const d = new Date(e.date); return `<li class="row${isSoon(d, NOW) ? " hl-soon" : ""}"><span class="grow"><span class="code">${e.code}</span> · ${X(e.type)}<br>
       <span class="small muted">${fmtDateLong(d)}, ${fmtTime(d)} · ${X(e.room) || T("roomTba")}</span></span>
-      ${daysUntil(d, NOW) >= 0 ? `<span class="pill${isSoon(d, NOW) ? " warn" : ""}">${isSoon(d, NOW) ? "⏰ " : ""}${relDays(daysUntil(d, NOW))}</span>` : ""}</li>`; };
+      ${daysUntil(d, NOW) >= 0 ? `<span class="pill${isSoon(d, NOW) ? " warn" : ""}">${isSoon(d, NOW) ? ICON.clock : ""}${relDays(daysUntil(d, NOW))}</span>` : ""}</li>`; };
     return `<section class="card"><h2>${T("upcoming")}</h2>${s.upcoming.length ? `<ul class="list">${s.upcoming.map(item).join("")}</ul>` : `<p class="empty">${T("noUpcoming")}</p>`}</section>
       ${s.pending.length ? `<section class="card"><details><summary>${T("pendingN", { n: s.pending.length })}</summary>
         <ul class="list">${s.pending.map(e => `<li class="row"><span class="grow"><span class="code">${e.code}</span> · ${X(e.type)}</span><span class="pill grey">${T("waiting")}</span></li>`).join("")}</ul></details></section>` : ""}
@@ -211,7 +229,7 @@ const VIEWS = {
       const at = c.attendance, h = hoursLeft(at);
       const worst = [attendanceRisk(at.theoreticalUsed, at.theoreticalLimit), attendanceRisk(at.labUsed, at.labLimit)].filter(Boolean).sort((p, q) => q.ratio - p.ratio)[0];
       const left = !at.entered ? `<span class="small muted">${T("notEntered")}</span>`
-        : `<span class="left ${h.level}">${h.level === "risk" ? "⚠ " : ""}${T("hoursLeft", { n: h.left })}</span>`;
+        : `<span class="left ${h.level}">${h.level === "risk" ? ICON.alert : ""}${T("hoursLeft", { n: h.left })}</span>`;
       return `<tr class="${h && h.level === "risk" ? "hl-risk" : ""}">
         <td class="course"><span class="code">${c.code}</span><span class="name">${X(c.name)}</span>
           ${at.entered && worst ? `<div class="bar thin ${worst.level === "ok" ? "" : worst.level}"><span style="width:${Math.min(100, worst.ratio * 100)}%"></span></div>` : ""}</td>
@@ -279,7 +297,7 @@ const SUBPAGES = {
     const calendarOpen = !(addDrop && new Date(addDrop.end + "T23:59") < NOW);
     const open = calendarOpen || reg.demoOpen;
     const total = reg.list.reduce((s, c) => s + c.credits, 0);
-    const msg = code => (reg.msg[code] || []).map(m => `<p class="${m.ok ? "ok-msg" : "err"}">${m.ok ? "" : "⚠ "}${m.text}</p>`).join("");
+    const msg = code => (reg.msg[code] || []).map(m => `<p class="${m.ok ? "ok-msg" : "err"}">${m.ok ? "" : ICON.alert}${m.text}</p>`).join("");
     const mine = reg.list.map(c => `<li class="row ${reg.added.has(c.code) ? "added" : ""}"><span class="grow"><span class="code">${c.code}</span> <span class="muted">${X(c.name)}</span>
         <span class="small muted"> · ${c.credits} ${T("cr")}</span>${reg.added.has(c.code) ? ` <span class="pill">${T("newTag")}</span>` : ""}</span>
         ${open ? `<button type="button" class="btn small secondary" data-drop="${c.code}">${T("drop")}</button>` : ""}</li>`).join("");
@@ -301,7 +319,7 @@ const SUBPAGES = {
       <section class="card"><h2>${T("creditH")}</h2><p class="big">${total} / ${STUDENT_DATA.maxCredits}</p>
         <div class="bar ${total > STUDENT_DATA.maxCredits - 3 ? "warn" : ""}" role="meter" aria-valuemin="0" aria-valuemax="${STUDENT_DATA.maxCredits}" aria-valuenow="${total}" aria-label="${T("creditH")}"><span style="width:${pct}%"></span></div></section>
       <section class="card"><h2>${T("myCourses")}</h2><ul class="list">${mine}</ul>
-        <div class="actions">${reg.sent ? `<p class="ok-msg">${T("sentOk")}</p>`
+        <div class="actions">${reg.sent ? `<p class="ok-msg">${ICON.ok}${T("sentOk")}</p>`
           : `<button type="button" class="btn" data-action="send-reg" ${reg.added.size ? "" : "disabled"}>${T("send")}</button>
              ${reg.added.size ? "" : `<span class="small muted" style="align-self:center">${T("enableHint")}</span>`}`}</div></section>
       <section class="card"><h2>${T("openCourses")}</h2>

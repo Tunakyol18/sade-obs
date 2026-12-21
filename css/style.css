@@ -384,3 +384,12 @@ table.simple th, table.simple td { text-align: left; padding: 8px; border-top: 1
 .sv-text { width: 100%; min-height: 72px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; resize: vertical; }
 .sv-bar { position: sticky; top: 56px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin: 8px auto; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .row .pill.new-pill { background: #e5484d; color: #fff; }
+
+/* Çizgi simgeler */
+svg.i { width: 1em; height: 1em; flex: none; vertical-align: -0.14em; margin-right: 0.3em; }
+.s-ico svg.i, .q-ico svg.i { width: 19px; height: 19px; margin: 0; color: var(--c); }
+.q-ico svg.i { width: 21px; height: 21px; }
+.icon-btn > svg, .sheet-close > svg { width: 22px; height: 22px; vertical-align: middle; }
+.sheet-close > svg { width: 20px; height: 20px; }
+.user-btn .caret { display: inline-flex; width: 16px; height: 16px; }
+.user-btn .caret svg { width: 100%; height: 100%; }

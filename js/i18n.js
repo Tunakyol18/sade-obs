@@ -153,7 +153,7 @@ const UI = {
   cr: ["kr", "cr", "Cr", "kr", "кр."],
   prereqLabel: ["Ön koşul: {c}", "Prerequisite: {c}", "Voraussetzung: {c}", "Ön şərt: {c}", "Пререквизит: {c}"],
   add: ["Ekle", "Add", "Hinzufügen", "Əlavə et", "Добавить"],
-  sentOk: ["✓ Danışman onayına gönderildi. Onaylanınca bildirim alacaksın.", "✓ Sent for advisor approval. You will be notified once it is approved.", "✓ Zur Genehmigung an den Berater gesendet. Du wirst benachrichtigt, sobald es genehmigt ist.", "✓ Məsləhətçi təsdiqinə göndərildi. Təsdiqlənəndə bildiriş alacaqsan.", "✓ Отправлено куратору на одобрение. Вы получите уведомление после одобрения."],
+  sentOk: ["Danışman onayına gönderildi. Onaylanınca bildirim alacaksın.", "Sent for advisor approval. You will be notified once it is approved.", "Zur Genehmigung an den Berater gesendet. Du wirst benachrichtigt, sobald es genehmigt ist.", "Məsləhətçi təsdiqinə göndərildi. Təsdiqlənəndə bildiriş alacaqsan.", "Отправлено куратору на одобрение. Вы получите уведомление после одобрения."],
   send: ["Danışman onayına gönder", "Send for advisor approval", "Zur Beraterfreigabe senden", "Məsləhətçi təsdiqinə göndər", "Отправить куратору на одобрение"],
   enableHint: ["Değişiklik yapınca etkinleşir.", "Enabled once you make a change.", "Wird aktiv, sobald du etwas änderst.", "Dəyişiklik edəndə aktiv olur.", "Станет доступно после изменений."],
   openCourses: ["Açılan dersler", "Open courses", "Angebotene Kurse", "Açılan fənlər", "Доступные курсы"],

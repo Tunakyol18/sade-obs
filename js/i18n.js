@@ -89,7 +89,7 @@ const UI = {
   pickDay: ["Gün seç", "Pick a day", "Tag wählen", "Gün seç", "Выберите день"],
   todaySuffix: [" · bugün", " · today", " · heute", " · bu gün", " · сегодня"],
   noClassDay: ["Bu gün dersin yok.", "No classes this day.", "An diesem Tag keine Kurse.", "Bu gün dərsin yoxdur.", "В этот день занятий нет."],
-  weekHint: ["Derse dokun: hoca ve salon bilgisi. Yeşil: uygulama/lab.", "Tap a class for instructor and room. Green: practice/lab.", "Kurs antippen: Dozent und Raum. Grün: Praxis/Labor.", "Dərsə toxun: müəllim və otaq. Yaşıl: tətbiqi/laboratoriya.", "Нажмите на занятие: преподаватель и аудитория. Зелёный: практика/лаб."],
+  weekHint: ["Derse dokun: hoca ve salon bilgisi. Her ders kendi renginde.", "Tap a class for instructor and room. Each course has its own color.", "Kurs antippen: Dozent und Raum. Jeder Kurs hat seine eigene Farbe.", "Dərsə toxun: müəllim və otaq. Hər dərsin öz rəngi var.", "Нажмите на занятие: преподаватель и аудитория. У каждого предмета свой цвет."],
 
   course: ["Ders", "Course", "Kurs", "Fənn", "Курс"],
   midterm: ["Vize", "Midterm", "Zwischenprüf.", "Aralıq", "Промежут."],

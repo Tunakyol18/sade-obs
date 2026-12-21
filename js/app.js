@@ -232,7 +232,7 @@ const VIEWS = {
   }
 };
 
-/* ---------- Anket (CampusFlow Kullanılabilirlik ve Memnuniyet Anketi, 12 soru) ---------- */
+/* ---------- Anket (Sade OBS Kullanılabilirlik ve Memnuniyet Anketi, 12 soru) ---------- */
 const SURVEY = [
   { id: "q1", kind: "opts", opts: ["daily", "several", "weekly", "less", "never"] },
   { id: "q2", kind: "scale", lo: "lo_vdiff", hi: "hi_veasy" },
@@ -252,7 +252,7 @@ const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 const surveyDone = () => SURVEY.filter(q => { const v = survey.a[q.id]; return v !== undefined && String(v).trim() !== ""; }).length;
 function surveyText() {
   const ans = q => { const v = survey.a[q.id]; if (v === undefined || String(v).trim() === "") return "—"; return q.kind === "opts" ? T("o_" + v) : q.kind === "scale" ? (v === "na" ? T("na") : v + " / 5") : v; };
-  return [`CampusFlow · ${T("t_anket")} (${lang.toUpperCase()})`, `${T("surveyUsed")} ${survey.used.map(u => T(SURVEY_USES.find(x => x[0] === u)[1])).join(", ") || "—"}`,
+  return [`Sade OBS · ${T("t_anket")} (${lang.toUpperCase()})`, `${T("surveyUsed")} ${survey.used.map(u => T(SURVEY_USES.find(x => x[0] === u)[1])).join(", ") || "—"}`,
     ...SURVEY.map((q, i) => `Q${i + 1}. ${T(q.id)}\n${ans(q)}`)].join("\n\n");
 }
 

@@ -367,3 +367,7 @@ table.simple th, table.simple td { text-align: left; padding: 8px; border-top: 1
 .left.warn { color: var(--warn); }
 .left.risk { color: var(--risk); }
 .bar.thin { height: 4px; margin-top: 6px; max-width: 160px; }
+
+/* Dil seçici */
+.lang-select { height: 36px; margin-right: 6px; padding: 0 6px; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; background: transparent; color: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
+.lang-select option { color: #17202e; background: #fff; }

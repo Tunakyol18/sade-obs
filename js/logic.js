@@ -85,20 +85,20 @@ function overlaps(a, b) {
 function checkAdd(course, enrolled, passed, maxCredits) {
   const errors = [];
   if (enrolled.some(c => c.code === course.code)) {
-    errors.push({ type: "zaten", msg: `${course.code} zaten programında.` });
+    errors.push({ type: "zaten", msg: `${course.code} zaten programında.`, data: { c: course.code } });
     return errors;
   }
   if (course.prereq && !passed.includes(course.prereq)) {
-    errors.push({ type: "onkosul", msg: `Önce ${course.prereq} dersini geçmelisin.` });
+    errors.push({ type: "onkosul", msg: `Önce ${course.prereq} dersini geçmelisin.`, data: { c: course.prereq } });
   }
   const total = enrolled.reduce((s, c) => s + c.credits, 0) + course.credits;
   if (total > maxCredits) {
-    errors.push({ type: "kredi", msg: `Bu dersle ${total} / ${maxCredits} kredi olur. Önce bir ders bırakmalısın.` });
+    errors.push({ type: "kredi", msg: `Bu dersle ${total} / ${maxCredits} kredi olur. Önce bir ders bırakmalısın.`, data: { a: total, b: maxCredits } });
   }
   for (const slot of course.slots) {
     const hit = enrolled.find(c => (c.slots || []).some(o => overlaps(slot, o)));
     if (hit) {
-      errors.push({ type: "cakisma", msg: `${hit.code} ile ${DAY_NAMES_TR[slot[0]]} ${slot[1]}'da çakışıyor.` });
+      errors.push({ type: "cakisma", msg: `${hit.code} ile ${DAY_NAMES_TR[slot[0]]} ${slot[1]}'da çakışıyor.`, data: { c: hit.code, dayIndex: slot[0], time: slot[1] } });
       break;
     }
   }

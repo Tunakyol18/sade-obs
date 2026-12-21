@@ -408,7 +408,12 @@ svg.i { width: 1em; height: 1em; flex: none; vertical-align: -0.14em; margin-rig
 .grades tbody td:last-child { border-radius: 0 8px 8px 0; }
 .grades tbody tr.hl-risk td { background: var(--risk-soft); }
 table.simple th, table.simple td { border-top: 0; }
-/* Ders rengi noktası */
-.cdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: 0.08em; }
-/* Haftalık program: kartlar dersin renginde */
-.wk-card[class*="t-"] { border-top-color: var(--c); background: color-mix(in srgb, var(--c) 9%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, var(--line)); }
+/* Notlar: masaüstünde ayrı sütunlar, puanın altında ağırlık */
+.grades .wide-in { display: none; }
+.grades .w { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); }
+@media (min-width: 700px) {
+  .grades .narrow { display: none; }
+  .grades .wide-in { display: inline; }
+  .grades:not(.att) th.n, .grades:not(.att) td.n { min-width: 72px; }
+  .grades:not(.att) td { padding-top: 14px; padding-bottom: 14px; }
+}

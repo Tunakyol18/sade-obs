@@ -58,10 +58,6 @@ function errMsg(e) {
   return e.msg;
 }
 function courseByCode(code) { return COURSES_DATA.find(c => c.code === code); }
-/* Her dersin sabit rengi: notlar, devamsızlık ve programda aynı ders aynı renkte. */
-const TONES = ["t-blue", "t-green", "t-purple", "t-orange", "t-pink", "t-teal"];
-const toneOf = code => TONES[Math.max(0, COURSES_DATA.findIndex(c => c.code === code)) % TONES.length];
-const cdot = code => `<i class="cdot ${toneOf(code)}" aria-hidden="true"></i>`;
 
 function riskBar(r, unit = "") {
   return `<div class="small muted">${r.used} / ${r.limit} ${unit}</div>
@@ -153,7 +149,7 @@ const VIEWS = {
     const today = weekdayIndex(NOW);
     const sorted = i => SCHEDULE_DATA.filter(e => e.dayIndex === i).sort((a, b) => a.start.localeCompare(b.start));
     const rowsOf = list => list.length ? `<ul class="list">${list.map(e => `<li><button type="button" class="row" data-class="${SCHEDULE_DATA.indexOf(e)}">
-        <span class="time">${e.start}</span><span class="grow"><span class="code">${cdot(e.code)}${e.code}</span><br><span class="small muted">${X(e.name)}</span></span>
+        <span class="time">${e.start}</span><span class="grow"><span class="code">${e.code}</span><br><span class="small muted">${X(e.name)}</span></span>
         <span class="small muted">${X(e.room)}</span></button></li>`).join("")}</ul>` : `<p class="empty">${T("noClassDay")}</p>`;
     const toggle = `<div class="toolbar"><div class="seg" role="group" aria-label="${T("viewLabel")}">
       <button type="button" data-mode="gun" aria-pressed="${programMode === "gun"}">${T("modeDay")}</button>
@@ -166,7 +162,7 @@ const VIEWS = {
     }
     const cols = loc().short.map((d, i) => `<div class="wk-col${i === today ? " today" : ""}" role="listitem">
       <h3><span class="wide-only">${loc().days[i]}</span><span class="narrow-only">${d}</span></h3>
-      ${sorted(i).map(e => `<button type="button" class="wk-card ${toneOf(e.code)}" data-class="${SCHEDULE_DATA.indexOf(e)}" aria-label="${loc().days[i]} ${e.start}–${e.end} ${e.code} ${X(e.room)}">
+      ${sorted(i).map(e => `<button type="button" class="wk-card ${e.type === "Uygulama" ? "lab" : ""}" data-class="${SCHEDULE_DATA.indexOf(e)}" aria-label="${loc().days[i]} ${e.start}–${e.end} ${e.code} ${X(e.room)}">
         <span class="time">${e.start}<span class="end">${e.end}</span></span>
         <span class="code">${e.code.split(" ").map(x => `<span>${x}</span>`).join(" ")}</span>
         <span class="room">${X(e.room)}</span></button>`).join("") || `<span class="wk-empty">—</span>`}</div>`).join("");
@@ -176,6 +172,9 @@ const VIEWS = {
 
   notlar() {
     const sc = g => g ? (g.score ?? `<span class="muted">–</span>`) : `<span class="muted">·</span>`;
+    /* Masaüstünde her değerlendirme türü kendi sütununda; puanın altında ağırlığı. */
+    const KINDS = ["Quiz", "Ödev", "Proje"].filter(k => COURSES_DATA.some(c => c.grades.some(g => g.label === k)));
+    const scw = g => g ? `${g.score ?? `<span class="muted">–</span>`}<span class="w">%${g.weight}</span>` : `<span class="muted">·</span>`;
     const rows = COURSES_DATA.map(c => {
       const vize = c.grades.find(g => g.label === "Vize");
       const fin = c.grades.find(g => g.label === "Final");
@@ -183,10 +182,10 @@ const VIEWS = {
       const avg = currentAverage(c.grades);
       const done = fin && fin.score !== null && fin.score !== undefined;
       return `<tr data-grade="${c.code}" tabindex="0" role="button" aria-label="${T("detailAria", { code: c.code })}">
-        <td class="course"><span class="code">${cdot(c.code)}${c.code}</span><span class="name">${X(c.name)}</span>${others.length ? `<span class="extra">${others.map(g => `${X(g.label)} ${g.score ?? "–"}`).join(" · ")}</span>` : ""}</td>
-        <td class="n">${sc(vize)}</td>
-        <td class="n wide">${others.length ? others.map(g => `${X(g.label)} ${g.score ?? "–"}`).join("<br>") : `<span class="muted">·</span>`}</td>
-        <td class="n">${sc(fin)}</td>
+        <td class="course"><span class="code">${c.code}</span><span class="name">${X(c.name)}</span>${others.length ? `<span class="extra">${others.map(g => `${X(g.label)} ${g.score ?? "–"}`).join(" · ")}</span>` : ""}</td>
+        <td class="n"><span class="narrow">${sc(vize)}</span><span class="wide-in">${scw(vize)}</span></td>
+        ${KINDS.map(k => `<td class="n wide">${scw(c.grades.find(g => g.label === k))}</td>`).join("")}
+        <td class="n"><span class="narrow">${sc(fin)}</span><span class="wide-in">${scw(fin)}</span></td>
         <td class="n"><strong>${avg ?? `<span class="muted">–</span>`}</strong></td>
         <td class="n">${done ? `<strong>${letterGrade(avg)}</strong>` : `<span class="muted">–</span>`}</td>
         <td class="wide">${done ? `<span class="pill">${T("completed")}</span>` : `<span class="pill grey">${T("ongoing")}</span>`}</td>
@@ -207,7 +206,7 @@ const VIEWS = {
         <p class="small muted">${T("termGpa")}: <strong>${dec(past.gpa)}</strong> · ${T("nCredits", { n: credits })}</p>`;
     }
     return `${picker}
-      <div class="card tt-wrap"><table class="grades"><thead><tr><th>${T("course")}</th><th class="n">${T("midterm")}</th><th class="n wide">${T("other")}</th><th class="n">${T("final")}</th>
+      <div class="card tt-wrap"><table class="grades"><thead><tr><th>${T("course")}</th><th class="n">${T("midterm")}</th>${KINDS.map(k => `<th class="n wide">${X(k)}</th>`).join("")}<th class="n">${T("final")}</th>
       <th class="n">${T("avg")}</th><th class="n">${T("letter")}</th><th class="wide">${T("status")}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
       <p class="small muted">${T("gradesHint")}</p>`;
   },
@@ -235,7 +234,7 @@ const VIEWS = {
       const left = !at.entered ? `<span class="small muted">${T("notEntered")}</span>`
         : `<span class="left ${h.level}">${h.level === "risk" ? ICON.alert : ""}${T("hoursLeft", { n: h.left })}</span>`;
       return `<tr class="${h && h.level === "risk" ? "hl-risk" : ""}">
-        <td class="course"><span class="code">${cdot(c.code)}${c.code}</span><span class="name">${X(c.name)}</span>
+        <td class="course"><span class="code">${c.code}</span><span class="name">${X(c.name)}</span>
           ${at.entered && worst ? `<div class="bar thin ${worst.level === "ok" ? "" : worst.level}"><span style="width:${Math.min(100, worst.ratio * 100)}%"></span></div>` : ""}</td>
         <td class="n">${at.entered ? frac(at.theoreticalUsed, at.theoreticalLimit) : "–"}</td>
         <td class="n">${at.entered ? frac(at.labUsed, at.labLimit) : "–"}</td>

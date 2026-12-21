@@ -226,13 +226,54 @@ const VIEWS = {
 
   daha(sub) {
     if (sub && SUBPAGES[sub]) return `<a class="back" href="#daha">${T("back")}</a>` + SUBPAGES[sub].render();
-    return `<section class="card"><ul class="list"><li><a class="row" href="#program"><span class="grow">${T("schedule")}</span><span class="chev" aria-hidden="true">›</span></a></li>${Object.entries(SUBPAGES).map(([k, p]) => `<li><a class="row" href="#daha/${k}">
+    return `<section class="card"><ul class="list"><li><a class="row" href="#daha/anket"><span class="grow"><strong>${T("t_anket")}</strong></span><span class="pill new-pill">12</span><span class="chev" aria-hidden="true">›</span></a></li><li><a class="row" href="#program"><span class="grow">${T("schedule")}</span><span class="chev" aria-hidden="true">›</span></a></li>${Object.entries(SUBPAGES).filter(([k]) => k !== "anket").map(([k, p]) => `<li><a class="row" href="#daha/${k}">
       <span class="grow">${T("t_" + k)}</span><span class="chev" aria-hidden="true">›</span></a></li>`).join("")}
       <li><a class="row" href="notlar.html"><span class="grow">${T("designNotes")} <span class="small muted">${T("hci")}</span></span><span class="chev" aria-hidden="true">›</span></a></li></ul></section>`;
   }
 };
 
+/* ---------- Anket (CampusFlow Kullanılabilirlik ve Memnuniyet Anketi, 12 soru) ---------- */
+const SURVEY = [
+  { id: "q1", kind: "opts", opts: ["daily", "several", "weekly", "less", "never"] },
+  { id: "q2", kind: "scale", lo: "lo_vdiff", hi: "hi_veasy" },
+  { id: "q3", kind: "scale", lo: "lo_vdiff", hi: "hi_veasy" },
+  { id: "q4", kind: "scale", lo: "lo_vdis", hi: "hi_vsat" },
+  { id: "q5", kind: "scale", lo: "lo_vdis", hi: "hi_vsat", na: true },
+  { id: "q6", kind: "scale", lo: "lo_nodiff", hi: "hi_vdiff", na: true },
+  { id: "q7", kind: "scale", lo: "lo_vdiff", hi: "hi_veasy", na: true },
+  { id: "q8", kind: "scale", lo: "lo_vpoor", hi: "hi_exc" },
+  { id: "q9", kind: "text" }, { id: "q10", kind: "text" }, { id: "q11", kind: "text" }, { id: "q12", kind: "text" }
+];
+const SURVEY_USES = [["bugun", "nav_bugun"], ["program", "nav_program"], ["notlar", "nav_notlar"], ["sinavlar", "nav_sinavlar"], ["devamsizlik", "nav_devamsizlik"], ["kayit", "t_kayit"], ["takvim", "t_takvim"], ["dark", "use_dark"], ["lang", "use_lang"]];
+let survey = { used: [], a: {} };
+try { survey = Object.assign(survey, JSON.parse(localStorage.getItem("obs-anket") || "{}")); } catch (e) { /* boş anket */ }
+const saveSurvey = () => localStorage.setItem("obs-anket", JSON.stringify(survey));
+const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const surveyDone = () => SURVEY.filter(q => { const v = survey.a[q.id]; return v !== undefined && String(v).trim() !== ""; }).length;
+function surveyText() {
+  const ans = q => { const v = survey.a[q.id]; if (v === undefined || String(v).trim() === "") return "—"; return q.kind === "opts" ? T("o_" + v) : q.kind === "scale" ? (v === "na" ? T("na") : v + " / 5") : v; };
+  return [`CampusFlow · ${T("t_anket")} (${lang.toUpperCase()})`, `${T("surveyUsed")} ${survey.used.map(u => T(SURVEY_USES.find(x => x[0] === u)[1])).join(", ") || "—"}`,
+    ...SURVEY.map((q, i) => `Q${i + 1}. ${T(q.id)}\n${ans(q)}`)].join("\n\n");
+}
+
 const SUBPAGES = {
+  anket: { get title() { return T("t_anket"); }, render() {
+    const used = SURVEY_USES.map(([k, key]) => `<button type="button" data-use="${k}" aria-pressed="${survey.used.includes(k)}">${T(key)}</button>`).join("");
+    const qs = SURVEY.map((q, i) => {
+      const v = survey.a[q.id];
+      let body;
+      if (q.kind === "opts") body = `<div class="sv-opts">${q.opts.map(o => `<button type="button" data-qv="${q.id}:${o}" aria-pressed="${v === o}">${T("o_" + o)}</button>`).join("")}</div>`;
+      else if (q.kind === "scale") body = `<div class="sv-opts">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-qv="${q.id}:${n}" aria-pressed="${v === n}">${n}</button>`).join("")}${q.na ? `<button type="button" class="na" data-qv="${q.id}:na" aria-pressed="${v === "na"}">${T("na")}</button>` : ""}</div>
+        <div class="sv-ends"><span>1 · ${T(q.lo)}</span><span>5 · ${T(q.hi)}</span></div>`;
+      else body = `<textarea class="sv-text" data-qtext="${q.id}" placeholder="${T("textPh")}">${esc(v ?? "")}</textarea>`;
+      return `<div class="sv-q"><h3>Q${i + 1}. ${T(q.id)}</h3>${body}</div>`;
+    }).join("");
+    return `<div class="sv-bar" id="sv-bar">${T("progress", { n: surveyDone(), m: SURVEY.length })}</div>
+      <section class="card"><h2>${T("surveyTitle")}</h2><p class="small">${T("surveyIntro")}</p><p class="small muted">${T("surveyLocal")}</p></section>
+      <section class="card"><div class="sv-q"><h3>${T("surveyUsed")}</h3><div class="sv-opts">${used}</div></div>${qs}
+        <div class="actions"><button type="button" class="btn" data-action="survey-copy">${T("copyAns")}</button>
+        <button type="button" class="btn secondary" data-action="survey-clear">${T("clearAns")}</button></div></section>`;
+  } },
   kayit: { get title() { return T("t_kayit"); }, render() {
     const addDrop = studentCalendar(CALENDAR_DATA).find(r => r.name === "Ders Ekle/Bırak");
     const calendarOpen = !(addDrop && new Date(addDrop.end + "T23:59") < NOW);
@@ -441,7 +482,7 @@ document.addEventListener("click", ev => {
   if (ev.target.closest("#bell-btn")) { toggleMenu("user-btn", "user-menu", false); return toggleMenu("bell-btn", "bell-menu"); }
   if (ev.target.closest("#user-btn")) { toggleMenu("bell-btn", "bell-menu", false); return toggleMenu("user-btn", "user-menu"); }
   if (!ev.target.closest(".dd-menu")) closeMenus(); else if (ev.target.closest("a")) closeMenus();
-  const t = ev.target.closest("[data-class],[data-grade],[data-day],[data-mode],[data-action],[data-scale],[data-add],[data-drop],[data-confirm-drop],.sheet-close,.sheet-close-btn");
+  const t = ev.target.closest("[data-class],[data-grade],[data-day],[data-mode],[data-action],[data-scale],[data-add],[data-drop],[data-confirm-drop],[data-qv],[data-use],.sheet-close,.sheet-close-btn");
   if (!t) return;
   if (t.matches(".sheet-close, .sheet-close-btn")) return closeSheet();
   if (t.dataset.mode) { programMode = t.dataset.mode; localStorage.setItem("obs-program", programMode); return render(); }
@@ -453,6 +494,24 @@ document.addEventListener("click", ev => {
     reg.added.add(c.code); reg.sent = false; delete reg.msg[c.code];
     render(); return toast(T("addedToast", { c: c.code }), () => { reg.list = reg.list.filter(x => x.code !== c.code); reg.added.delete(c.code); render(); });
   }
+  if (t.dataset.qv) {
+    const [id, raw] = t.dataset.qv.split(":"), val = /^\d+$/.test(raw) ? +raw : raw;
+    if (survey.a[id] === val) delete survey.a[id]; else survey.a[id] = val;
+    saveSurvey(); const y = window.scrollY; render(); window.scrollTo(0, y); return;
+  }
+  if (t.dataset.use) {
+    const u = t.dataset.use, i = survey.used.indexOf(u);
+    if (i >= 0) survey.used.splice(i, 1); else survey.used.push(u);
+    saveSurvey(); const y = window.scrollY; render(); window.scrollTo(0, y); return;
+  }
+  if (t.dataset.action === "survey-copy") {
+    const txt = surveyText();
+    const done = () => toast(T("copied"));
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => { prompt("", txt); });
+    else { prompt("", txt); }
+    return;
+  }
+  if (t.dataset.action === "survey-clear") { survey = { used: [], a: {} }; saveSurvey(); render(); return; }
   if (t.dataset.drop) return openSheet(dropSheet(t.dataset.drop));
   if (t.dataset.confirmDrop) {
     const code = t.dataset.confirmDrop, idx = reg.list.findIndex(x => x.code === code), c = reg.list[idx];
@@ -489,6 +548,11 @@ document.addEventListener("change", ev => {
   if (ev.target.dataset.action === "demo-reg") { reg.demoOpen = ev.target.checked; render(); }
 });
 document.addEventListener("input", ev => {
+  if (ev.target.dataset.qtext) {
+    survey.a[ev.target.dataset.qtext] = ev.target.value; saveSurvey();
+    const bar = document.getElementById("sv-bar"); if (bar) bar.textContent = T("progress", { n: surveyDone(), m: SURVEY.length });
+    return;
+  }
   if (ev.target.dataset.action === "reg-search") {
     reg.query = ev.target.value; const pos = ev.target.selectionStart; render();
     const f = document.getElementById("reg-search"); f.focus(); f.setSelectionRange(pos, pos);

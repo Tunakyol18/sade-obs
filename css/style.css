@@ -329,13 +329,18 @@ table.simple th, table.simple td { text-align: left; padding: 8px; border-top: 1
 .hero-meta { display: flex; align-items: center; gap: 8px; }
 .hero-meta a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: var(--text); font-weight: 600; text-decoration: none; }
 .hero-meta a:hover { text-decoration: underline; }
-.card h2 .more { float: right; text-transform: none; letter-spacing: 0; font-weight: 600; font-size: .8rem; text-decoration: none; }
+.card h2 .more {
+  float: right; text-transform: none; letter-spacing: 0; font-weight: 600; font-size: .8rem; text-decoration: none;
+  /* 44px dokunma alanı, yerleşim büyümeden. Ağırlık yukarıda: altta tıklanabilir ilk ders satırı var. */
+  padding: 23px 12px 4px; margin: -23px -12px -4px;
+}
 .two-col { display: grid; gap: 8px 12px; margin: 8px 0; }
 @media (min-width: 900px) { .two-col { grid-template-columns: 1fr 1fr; } .two-col > :only-child { grid-column: 1 / -1; } }
 .ann { display: flex; gap: 10px; padding: 8px 0; align-items: flex-start; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-top: 6px; flex: none; }
 .dot.new { background: #e5484d; }
 .adv { display: flex; gap: 12px; align-items: flex-start; }
+.adv a { position: relative; padding: 14px 0; }
 
 .cname { font-size: .95rem; }
 .home .card { padding: 12px 14px; margin: 8px 0; }
@@ -348,6 +353,7 @@ table.simple th, table.simple td { text-align: left; padding: 8px; border-top: 1
 /* Vurgular */
 .class-row { align-items: baseline; padding: 7px 0; }
 .class-row .time { width: 3.2rem; flex: none; }
+.class-row .time .end { display: block; font-weight: 400; font-size: .78rem; color: var(--muted); }
 .class-row .chev { align-self: center; }
 .class-row.past .cname, .class-row.past .time { color: var(--muted); }
 .row.hl, .row.hl-soon { background: var(--accent-soft); border-radius: 10px; padding-left: 10px; padding-right: 10px; border-top-color: transparent; }

@@ -83,8 +83,8 @@ const VIEWS = {
         const past = st ? i < st.index : true;
         const tag = hit ? (st.kind === "now" ? `<span class="pill">${T("now", { t: dur(st.minutes) })}</span>` : `<span class="pill">${T("next", { t: dur(st.minutes) })}</span>`) : "";
         return `<li><button type="button" class="row class-row${hit ? " hl" : ""}${past ? " past" : ""}" data-class="${SCHEDULE_DATA.indexOf(e)}">
-          <span class="time">${e.start}</span>
-          <span class="grow"><strong class="cname">${X(e.name)}</strong><br><span class="small muted">${e.code} · ${X(e.room)} · ${e.start}–${e.end}</span>${tag ? `<br>${tag}` : ""}</span>
+          <span class="time"><span aria-hidden="true">${e.start}<span class="end">${e.end}</span></span><span class="sr-only">${e.start}–${e.end}</span></span>
+          <span class="grow"><strong class="cname">${X(e.name)}</strong><br><span class="small muted">${e.code} · ${X(e.room)}</span>${tag ? `<br>${tag}` : ""}</span>
           <span class="chev" aria-hidden="true">›</span></button></li>`;
       }).join("")}</ul>`;
     } else {

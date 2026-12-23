@@ -149,7 +149,7 @@ main:focus { outline: none; }
 
 /* ---------- Ortak parçalar ---------- */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: var(--gap) 0; }
-.card h2 { margin: 0 0 8px; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.card h2 { display: flow-root; margin: 0 0 8px; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .card > :first-child { margin-top: 0; }
 .card > :last-child { margin-bottom: 0; }
 .card > h2 + p { margin-top: 0; }
@@ -301,7 +301,7 @@ table.simple tr > :last-child { padding-right: 0; }
   .wk-col h3 { font-size: .9rem; }
   .wk-card { padding: 12px 9px 9px; }
   .wk-card .time { font-size: .95rem; }
-  .wk-card .time .end { display: inline; font-size: .95rem; }
+  .wk-card .time .end { display: inline-block; font-size: .95rem; } /* dar sütunda çizgi saatle birlikte alta iner */
   .wk-card .time .end::before { content: "–"; }
   .wk-card .code { font-size: .95rem; }
   .wk-card .code > span { display: inline; }
@@ -394,7 +394,7 @@ table.simple tr > :last-child { padding-right: 0; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); margin-top: 6px; flex: none; }
 .dot.new { background: var(--accent); }
 .adv { display: flex; gap: 12px; align-items: flex-start; }
-.adv a { position: relative; padding: 14px 0; }
+.adv a, .kv a { position: relative; padding: 14px 0; } /* 44px dokunma alanı, satır büyümeden */
 
 .cname { font-size: .95rem; }
 .home .card p { margin: 0 0 2px; }

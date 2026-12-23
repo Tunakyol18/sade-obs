@@ -34,3 +34,8 @@ test("hoursLeft: en az kalan", () => assert.deepEqual(L.hoursLeft({ theoreticalU
 test("hoursLeft: risk", () => assert.equal(L.hoursLeft({ theoreticalUsed: 9, theoreticalLimit: 12, labUsed: 0, labLimit: 0, entered: true }).level, "risk"));
 test("hoursLeft: yoklama yok", () => assert.equal(L.hoursLeft({ theoreticalUsed: 0, theoreticalLimit: 12, labUsed: 0, labLimit: 0, entered: false }), null));
 test("isSoon", () => { assert.equal(L.isSoon(new Date("2026-12-20T10:00"), new Date("2026-12-15T09:00")), true); assert.equal(L.isSoon(new Date("2027-01-08T10:00"), new Date("2026-12-15T09:00")), false); });
+test("compareRisk: önce seviye, sonra kalan hak, yoklama yok en sonda", () => {
+  const h = (level, left) => ({ level, left });
+  const list = [null, h("ok", 1), h("warn", 2), h("risk", 3), h("warn", 1), h("risk", 2)];
+  assert.deepEqual(list.sort(L.compareRisk), [h("risk", 2), h("risk", 3), h("warn", 1), h("warn", 2), h("ok", 1), null]);
+});

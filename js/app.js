@@ -78,7 +78,7 @@ const VIEWS = {
     if (classes.length) {
       const st = classNow(classes, NOW);
       const dur = unitDur;
-      classesHtml = `<ul class="list">${classes.map((e, i) => {
+      classesHtml = `<ul class="list compact">${classes.map((e, i) => {
         const hit = st && st.index === i;
         const past = st ? i < st.index : true;
         const tag = hit ? (st.kind === "now" ? `<span class="pill">${T("now", { t: dur(st.minutes) })}</span>` : `<span class="pill">${T("next", { t: dur(st.minutes) })}</span>`) : "";
@@ -98,7 +98,7 @@ const VIEWS = {
          <span class="pill${isSoon(new Date(ex.date), NOW) ? " warn" : ""}">${relDays(daysUntil(new Date(ex.date), NOW))}</span>`
       : `<p class="empty">${T("noExam")}</p>`;
 
-    const risky = COURSES_DATA.map(c => ({ c, h: hoursLeft(c.attendance) })).filter(x => x.h && x.h.level !== "ok").sort((x, y) => x.h.left - y.h.left);
+    const risky = COURSES_DATA.map(c => ({ c, h: hoursLeft(c.attendance) })).filter(x => x.h && x.h.level !== "ok").sort((x, y) => compareRisk(x.h, y.h));
     const riskHtml = risky.length ? `<section class="card"><h2>${T("nav_devamsizlik")} <a class="more" href="#devamsizlik">${T("all")} ›</a></h2>
       <ul class="list">${risky.map(x => `<li class="row"><span class="grow"><span class="code">${x.c.code}</span> <span class="small muted">${X(x.c.name)}</span></span>
         <span class="left ${x.h.level}">${x.h.level === "risk" ? ICON.alert : ""}${T("hoursLeftLong", { n: x.h.left })}</span></li>`).join("")}</ul></section>` : "";
@@ -117,13 +117,13 @@ const VIEWS = {
         <section class="card"><h2>${T("nextExam")}</h2>${examHtml}</section>
         ${riskHtml}
       </div>
-      <section class="card"><h2>${T("quick")}</h2><ul class="list">
+      <section class="card"><h2>${T("quick")}</h2><ul class="list quick">
         ${quick("#daha/kayit", ICON.register, T("qaReg"))}
         ${quick("#daha/takvim", ICON.calendar, T("qaCal"))}
         ${quick("#daha/harc", ICON.card, T("qaFees"))}
       </ul></section>
       <div class="two-col">
-        <section class="card"><h2>${T("announcements")} <a class="more" href="#daha">${T("all")} ›</a></h2><ul class="list">${anns}</ul></section>
+        <section class="card"><h2>${T("announcements")}</h2><ul class="list compact">${anns}</ul></section>
         <section class="card"><h2>${T("advisor")} <a class="more" href="#daha/profil">${T("detail")} ›</a></h2>
           <div class="adv"><span class="avatar sm" aria-hidden="true">${S.advisor.name.split(" ").filter(w => w[0] === w[0].toUpperCase()).slice(-2).map(w => w[0]).join("")}</span>
           <span class="grow"><strong>${X(S.advisor.name)}</strong><br><a class="small" href="mailto:${S.advisor.email}">${ICON.mail} ${S.advisor.email}</a><br><span class="small muted">${ICON.pin} ${X(S.advisor.office)}</span></span></div></section>
@@ -183,10 +183,10 @@ const VIEWS = {
     const past = PAST_TERMS.find(t => t.term === gradesTerm);
     if (past) {
       const credits = past.courses.reduce((s, c) => s + c.credits, 0);
-      return `${picker}<div class="card tt-wrap"><table class="grades"><thead><tr><th>${T("course")}</th><th class="n">${T("credit")}</th><th class="n">${T("letter")}</th><th class="n">${T("status")}</th></tr></thead><tbody>
-        ${past.courses.map(c => `<tr class="static"><td class="course"><span class="code">${c.code}</span><span class="name">${X(c.name)}</span></td>
-          <td class="n">${c.credits}</td><td class="n"><strong>${c.letter}</strong></td>
-          <td class="n">${c.letter === "FF" ? `<span class="pill risk">${T("failed")}</span>` : `<span class="pill">${T("passed")}</span>`}</td></tr>`).join("")}
+      return `${picker}<div class="card tt-wrap"><table class="grades" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">${T("course")}</th><th class="n" role="columnheader">${T("credit")}</th><th class="n" role="columnheader">${T("letter")}</th><th class="n" role="columnheader">${T("status")}</th></tr></thead><tbody role="rowgroup">
+        ${past.courses.map(c => `<tr class="static" role="row"><td class="course" role="cell"><span class="code">${c.code}</span><span class="name">${X(c.name)}</span></td>
+          <td class="n" role="cell">${c.credits}</td><td class="n" role="cell"><strong>${c.letter}</strong></td>
+          <td class="n" role="cell">${c.letter === "FF" ? `<span class="pill risk">${T("failed")}</span>` : `<span class="pill">${T("passed")}</span>`}</td></tr>`).join("")}
         </tbody></table></div>
         <p class="small muted">${T("termGpa")}: <strong>${dec(past.gpa)}</strong> · ${T("nCredits", { n: credits })}</p>`;
     }
@@ -209,24 +209,20 @@ const VIEWS = {
 
   devamsizlik() {
     const frac = (u, l) => l ? `${u}/${l}` : `<span class="muted">–</span>`;
-    const order = { risk: 0, warn: 1, ok: 2 };
-    const rows = [...COURSES_DATA].sort((x, y) => {
-      const a = hoursLeft(x.attendance), b = hoursLeft(y.attendance);
-      return (a ? order[a.level] : 3) - (b ? order[b.level] : 3) || (a?.left ?? 99) - (b?.left ?? 99);
-    }).map(c => {
+    const rows = [...COURSES_DATA].sort((x, y) => compareRisk(hoursLeft(x.attendance), hoursLeft(y.attendance))).map(c => {
       const at = c.attendance, h = hoursLeft(at);
       const worst = [attendanceRisk(at.theoreticalUsed, at.theoreticalLimit), attendanceRisk(at.labUsed, at.labLimit)].filter(Boolean).sort((p, q) => q.ratio - p.ratio)[0];
       const left = !at.entered ? `<span class="small muted">${T("notEntered")}</span>`
         : `<span class="left ${h.level}">${h.level === "risk" ? ICON.alert : ""}${T("hoursLeft", { n: h.left })}</span>`;
-      return `<tr class="${h && h.level === "risk" ? "hl-risk" : ""}">
-        <td class="course"><span class="code">${c.code}</span><span class="name">${X(c.name)}</span>
+      return `<tr class="${h && h.level === "risk" ? "hl-risk" : ""}" role="row">
+        <td class="course" role="cell"><span class="code">${c.code}</span><span class="name">${X(c.name)}</span>
           ${at.entered && worst ? `<div class="bar thin ${worst.level === "ok" ? "" : worst.level}"><span style="width:${Math.min(100, worst.ratio * 100)}%"></span></div>` : ""}</td>
-        <td class="n">${at.entered ? frac(at.theoreticalUsed, at.theoreticalLimit) : "–"}</td>
-        <td class="n">${at.entered ? frac(at.labUsed, at.labLimit) : "–"}</td>
-        <td class="n">${left}</td></tr>`;
+        <td class="n" role="cell">${at.entered ? frac(at.theoreticalUsed, at.theoreticalLimit) : "–"}</td>
+        <td class="n" role="cell">${at.entered ? frac(at.labUsed, at.labLimit) : "–"}</td>
+        <td class="n" role="cell">${left}</td></tr>`;
     }).join("");
-    return `<div class="card tt-wrap"><table class="grades att"><thead><tr><th>${T("course")}</th><th class="n">${T("theory")}</th><th class="n">${T("labShort")}</th><th class="n">${T("remaining")}</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>
+    return `<div class="card tt-wrap"><table class="grades att" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">${T("course")}</th><th class="n" role="columnheader">${T("theory")}</th><th class="n" role="columnheader">${T("labShort")}</th><th class="n" role="columnheader">${T("remaining")}</th></tr></thead>
+      <tbody role="rowgroup">${rows}</tbody></table></div>
       <p class="small muted">${T("absHint")}</p>`;
   },
 
@@ -461,13 +457,21 @@ function toggleMenu(btnId, menuId, force) {
 function closeMenus() { toggleMenu("bell-btn", "bell-menu", false); toggleMenu("user-btn", "user-menu", false); }
 
 /* Tablo kartına sığmıyorsa (dar telefon, uzun dil, büyük yazı) satırları iki kata böl. */
+const cardWidth = new WeakMap();
+function fitTable(card) {
+  const t = card.querySelector("table"), box = getComputedStyle(card);
+  t.classList.remove("stack");
+  const room = card.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+  t.classList.toggle("stack", t.offsetWidth > room + 1);
+  cardWidth.set(card, card.clientWidth);
+}
+/* Yalnız genişlik değişince; satır bölünmesi yüksekliği değiştirdiği için iş bir sonraki kareye kalır. */
+const cardObserver = new ResizeObserver(entries => requestAnimationFrame(() => entries.forEach(({ target }) => {
+  if (target.isConnected && target.clientWidth !== cardWidth.get(target)) fitTable(target);
+})));
 function fitTables() {
-  document.querySelectorAll(".tt-wrap > table").forEach(t => {
-    t.classList.remove("stack");
-    const box = getComputedStyle(t.parentElement);
-    const room = t.parentElement.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
-    t.classList.toggle("stack", t.offsetWidth > room + 1);
-  });
+  cardObserver.disconnect();
+  document.querySelectorAll(".tt-wrap").forEach(card => { fitTable(card); cardObserver.observe(card); });
 }
 
 /* ---------- Yönlendirme ---------- */
@@ -476,12 +480,14 @@ const TITLES = { bugun: "nav_bugun", program: "nav_program", notlar: "nav_notlar
 function render() {
   const [tab, sub] = location.hash.slice(1).split("/");
   const key = VIEWS[tab] ? tab : "bugun";
+  const page = document.querySelector(".page").classList;
+  page.toggle("home", key === "bugun");
+  page.toggle("narrow", !(key === "bugun" || key === "notlar" || (key === "program" && programMode === "hafta")));
   document.getElementById("view").innerHTML = VIEWS[key](sub);
-  fitTables();
+  fitTables(); // sayfa genişliği belli olduktan sonra
   const title = key === "daha" && SUBPAGES[sub] ? SUBPAGES[sub].title : T(TITLES[key]);
   const h1 = document.getElementById("title");
   h1.textContent = title; h1.classList.toggle("sr-only", key === "bugun");
-  document.querySelector(".page").classList.toggle("home", key === "bugun");
   document.title = `${title} · OBS`;
   document.querySelectorAll("[data-tab]").forEach(a => {
     if (a.dataset.tab === (key === "program" ? "daha" : key)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -579,8 +585,6 @@ document.addEventListener("keydown", ev => {
   if (ev.key === "Escape") closeMenus();
   if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches("tr[data-grade]")) { ev.preventDefault(); ev.target.click(); }
 });
-window.addEventListener("resize", fitTables);
-document.querySelector(".page").addEventListener("transitionend", fitTables); // menü daralınca
 window.addEventListener("hashchange", () => { closeSheet(); render(); window.scrollTo(0, 0); });
 
 initLang();

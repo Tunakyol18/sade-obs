@@ -144,9 +144,15 @@ function hoursLeft(att) {
   };
 }
 
+/* Riskli dersler önce, sonra kalan hakkı az olan; yoklaması girilmemiş (null) en sonda. */
+function compareRisk(a, b) {
+  const order = { risk: 0, warn: 1, ok: 2 };
+  return (a ? order[a.level] : 3) - (b ? order[b.level] : 3) || (a?.left ?? 99) - (b?.left ?? 99);
+}
+
 function isSoon(date, now, days = 7) {
   const d = daysUntil(date, now);
   return d >= 0 && d <= days;
 }
 
-if (typeof module !== "undefined") module.exports = { weekdayIndex, todayClasses, nextExam, splitExams, attendanceRisk, gradeSummary, studentCalendar, daysUntil, fixText, parseDay, validDate, checkAdd, currentAverage, letterGrade, overlaps, classNow, hoursLeft, isSoon, toMin };
+if (typeof module !== "undefined") module.exports = { weekdayIndex, todayClasses, nextExam, splitExams, attendanceRisk, gradeSummary, studentCalendar, daysUntil, fixText, parseDay, validDate, checkAdd, currentAverage, letterGrade, overlaps, classNow, hoursLeft, compareRisk, isSoon, toMin };

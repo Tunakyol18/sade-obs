@@ -6,6 +6,7 @@
   --line: #e2e5ea;
   --accent: #1f5fbf;
   --accent-soft: #e8f0fc;
+  --on-accent: #fff; /* --accent (ve karanlıkta --risk) zemini üstündeki yazı */
   --warn: #a15c00;
   --warn-soft: #fff3e0;
   --risk: #b3261e;
@@ -25,6 +26,7 @@
   --line: #2a3443;
   --accent: #7fb0ff;
   --accent-soft: #1d2b42;
+  --on-accent: #0f141c;
   --warn: #f0b060;
   --warn-soft: #33270f;
   --risk: #ff8a80;
@@ -171,7 +173,7 @@ button.row, a.row {
 
 .empty { padding: 8px 0; color: var(--muted); }
 .card:has(> details:only-child) { padding-block: 4px; }
-details > summary { cursor: pointer; padding: 11px 0; min-height: 44px; color: var(--muted); font-weight: 600; }
+details > summary { cursor: pointer; padding: 10px 0; min-height: 44px; color: var(--muted); font-weight: 600; }
 .back { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 
 /* Gün seçici */
@@ -180,16 +182,16 @@ details > summary { cursor: pointer; padding: 11px 0; min-height: 44px; color: v
   min-height: 44px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
   border-radius: var(--radius-sm); font: inherit; cursor: pointer;
 }
-.days button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.days button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 
 /* Seçenekler */
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
 .seg button { min-height: 44px; min-width: 52px; border: 0; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .switch { min-height: 44px; min-width: 64px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
-.switch[aria-checked="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.switch[aria-checked="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 button[disabled] { opacity: .55; cursor: not-allowed; }
-.btn { min-height: 44px; padding: 0 16px; border-radius: var(--radius-sm); border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 600; }
+.btn { min-height: 44px; padding: 0 16px; border-radius: var(--radius-sm); border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; }
 
 /* Alt panel */
 .sheet { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.4); display: flex; align-items: flex-end; justify-content: center; }
@@ -216,8 +218,8 @@ table.simple tr > :first-child { padding-left: 0; }
 table.simple tr > :last-child { padding-right: 0; }
 
 /* Notlar tablosu (telefonda da tablo) */
-.tt-wrap { padding: 4px 8px; }
-.grades { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; table-layout: auto; }
+.tt-wrap { padding: 4px 8px; container-type: inline-size; }
+.grades { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; table-layout: auto; overflow-wrap: normal; }
 .grades th { text-align: left; font-size: .75rem; color: var(--muted); font-weight: 600; padding: 10px 6px; white-space: nowrap; }
 .grades td { padding: 12px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
 .grades tbody tr { cursor: pointer; }
@@ -225,27 +227,38 @@ table.simple tr > :last-child { padding-right: 0; }
 .grades tbody td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
 .grades tbody td:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .grades .n { text-align: center; width: 1%; white-space: nowrap; }
-.grades .course .code { display: block; }
+.grades .course .code { display: block; white-space: nowrap; }
 .grades .course .name { display: block; font-size: .8rem; color: var(--muted); }
 .grades .chev { width: 1%; color: var(--muted); }
 .grades .course .extra { display: block; font-size: .78rem; margin-top: 2px; }
 .grades tr.static { cursor: default; }
 
-@media (min-width: 700px) { .grades .course .extra { display: none; } }
-.grades .wide { display: none; }
-@media (min-width: 700px) {
-  .grades .wide { display: table-cell; }
-  .grades th, .grades td { padding-left: 10px; padding-right: 10px; }
-}
-/* Masaüstünde her değerlendirme ayrı sütunda, puanın altında ağırlık */
-.grades .wide-in { display: none; }
+.grades .wide, .grades .wide-in { display: none; }
 .grades .w { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); }
-@media (min-width: 700px) {
-  .grades .narrow { display: none; }
+/* Tam tablo (her değerlendirme ayrı sütunda, puanın altında ağırlık) yalnız kart gerçekten genişse.
+   Eşik pencereye değil karta bakar; rem olduğu için yazı boyutuyla büyür. */
+@container (min-width: 56rem) {
+  .grades th, .grades td { padding-left: 10px; padding-right: 10px; }
+  .grades .course .extra, .grades .narrow { display: none; }
+  .grades .wide { display: table-cell; }
   .grades .wide-in { display: inline; }
   .grades:not(.att) th.n, .grades:not(.att) td.n { min-width: 72px; }
   .grades:not(.att) td { padding-top: 14px; padding-bottom: 14px; }
 }
+
+/* Uzun kelimeler yine de sığmıyorsa (app.js fitTables): ders adı üst satırda, sayılar altında. */
+.grades.stack, .stack thead, .stack tbody { display: block; }
+.stack tr { display: flex; flex-wrap: wrap; align-items: center; }
+.stack tbody tr { border-top: 1px solid var(--line); }
+.grades.stack th, .grades.stack td { flex: 1 1 0; min-width: 0; border: 0; border-radius: 0; }
+.grades.stack tr > :first-child { flex-basis: 100%; padding-bottom: 0; }
+.grades.stack tr > :nth-child(2) { flex-grow: 1.4; } /* ilk sayı sütunu: en uzun başlık */
+.grades.stack th:empty, .grades.stack td.chev { flex: 0 0 1rem; }
+.grades.stack tr > :last-child:not(:empty, .chev) { flex-grow: 2; } /* durum ve kalan hak yazıları */
+.grades.stack th { font-size: .68rem; padding-left: 2px; padding-right: 2px; }
+.grades.stack th, .grades.stack .n, .grades.stack .left, .grades.stack .pill { white-space: normal; }
+.grades.stack tbody tr > td { background: none; border-radius: 0; } /* zemin satırın bütününde */
+.grades.stack tr.hl-risk { background: var(--risk-soft); border-radius: var(--radius-sm); }
 
 /* Haftalık program: günler sütun, saat kartın içinde */
 .week-cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 8px 0; }
@@ -281,7 +294,7 @@ table.simple tr > :last-child { padding-right: 0; }
 
 /* Program görünüm anahtarı */
 .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0; }
-.toolbar select { flex: 1; max-width: 280px; min-width: 0; }
+.toolbar select { flex: 1; max-width: 280px; min-width: 8rem; }
 .week-list h3 { margin: 16px 0 4px; font-size: .9rem; color: var(--muted); }
 .week-list h3.today { color: var(--accent); }
 
@@ -293,13 +306,12 @@ table.simple tr > :last-child { padding-right: 0; }
 .err { margin: 6px 0 0; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--risk-soft); color: var(--risk); font-size: .88rem; }
 .ok-msg { margin: 6px 0 0; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); font-size: .88rem; }
 .demo { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--radius-sm); font-size: .85rem; color: var(--muted); }
-.row.added { background: var(--accent-soft); border-radius: var(--radius-sm); margin: 0 -8px; padding-left: 8px; padding-right: 8px; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
 /* Bildirim (toast) */
 .toast {
-  position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); z-index: 50;
-  display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px);
+  position: fixed; left: 12px; right: 12px; bottom: 80px; width: fit-content; margin: 0 auto; z-index: 50;
+  display: flex; align-items: center; gap: 12px;
   background: #1d2533; color: #fff; padding: 10px 10px 10px 16px; border-radius: var(--radius-sm); box-shadow: 0 8px 24px rgba(0,0,0,.25);
 }
 .toast[hidden] { display: none; }
@@ -375,10 +387,11 @@ table.simple tr > :last-child { padding-right: 0; }
 .class-row .chev { align-self: center; }
 .class-row.past .cname, .class-row.past .time { color: var(--muted); }
 /* Vurgulu satır kart kenarına doğru genişler; yazı diğer satırlarla aynı x'te kalır. */
-.row.hl, .row.hl-soon { background: var(--accent-soft); border-radius: var(--radius-sm); margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-top-color: transparent; }
+.row.added, .row.hl, .row.hl-soon { border-radius: var(--radius-sm); margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-top-color: transparent; }
+.row.added, .row.hl { background: var(--accent-soft); }
 .row.hl-soon { background: var(--warn-soft); }
 .class-row.hl { width: calc(100% + 20px); } /* düğme eksi boşlukla kendiliğinden genişlemez */
-.row.hl .pill { background: var(--accent); color: var(--surface); margin-top: 4px; }
+.row.hl .pill { background: var(--accent); color: var(--on-accent); margin-top: 4px; }
 .grades.att tbody tr { cursor: default; }
 
 .grades tr.hl-risk td { background: var(--risk-soft); }
@@ -396,7 +409,7 @@ table.simple tr > :last-child { padding-right: 0; }
 .sv-q h3 { margin: 0 0 8px; font-size: .95rem; line-height: 1.35; }
 .sv-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .sv-opts button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
-.sv-opts button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.sv-opts button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .sv-opts button.na { color: var(--muted); }
 .sv-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; font-size: .78rem; color: var(--muted); }
 .sv-text { width: 100%; min-height: 72px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; resize: vertical; }

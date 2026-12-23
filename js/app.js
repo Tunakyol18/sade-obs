@@ -460,6 +460,16 @@ function toggleMenu(btnId, menuId, force) {
 }
 function closeMenus() { toggleMenu("bell-btn", "bell-menu", false); toggleMenu("user-btn", "user-menu", false); }
 
+/* Tablo kartına sığmıyorsa (dar telefon, uzun dil, büyük yazı) satırları iki kata böl. */
+function fitTables() {
+  document.querySelectorAll(".tt-wrap > table").forEach(t => {
+    t.classList.remove("stack");
+    const box = getComputedStyle(t.parentElement);
+    const room = t.parentElement.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+    t.classList.toggle("stack", t.offsetWidth > room + 1);
+  });
+}
+
 /* ---------- Yönlendirme ---------- */
 const TITLES = { bugun: "nav_bugun", program: "nav_program", notlar: "nav_notlar", sinavlar: "nav_sinavlar", devamsizlik: "nav_devamsizlik", daha: "nav_daha" };
 
@@ -467,6 +477,7 @@ function render() {
   const [tab, sub] = location.hash.slice(1).split("/");
   const key = VIEWS[tab] ? tab : "bugun";
   document.getElementById("view").innerHTML = VIEWS[key](sub);
+  fitTables();
   const title = key === "daha" && SUBPAGES[sub] ? SUBPAGES[sub].title : T(TITLES[key]);
   const h1 = document.getElementById("title");
   h1.textContent = title; h1.classList.toggle("sr-only", key === "bugun");
@@ -568,6 +579,8 @@ document.addEventListener("keydown", ev => {
   if (ev.key === "Escape") closeMenus();
   if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches("tr[data-grade]")) { ev.preventDefault(); ev.target.click(); }
 });
+window.addEventListener("resize", fitTables);
+document.querySelector(".page").addEventListener("transitionend", fitTables); // menü daralınca
 window.addEventListener("hashchange", () => { closeSheet(); render(); window.scrollTo(0, 0); });
 
 initLang();

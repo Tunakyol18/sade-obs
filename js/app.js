@@ -12,14 +12,9 @@ const INITIALS = STUDENT_DATA.name.split(" ").map(w => w[0]).join("").slice(0, 2
 /* Çizgi simgeler (emoji yerine; her cihazda aynı görünür). */
 const svg = d => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
-  book: svg('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>'),
-  chart: svg('<path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/>'),
-  cap: svg('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>'),
   calendar: svg('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'),
   register: svg('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M12 10v6M9 13h6"/>'),
-  pen: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
   clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-  check: svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l3 3 5-6"/>'),
   card: svg('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'),
   mail: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
   pin: svg('<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>'),
@@ -87,8 +82,8 @@ const VIEWS = {
         const hit = st && st.index === i;
         const past = st ? i < st.index : true;
         const tag = hit ? (st.kind === "now" ? `<span class="pill">${T("now", { t: dur(st.minutes) })}</span>` : `<span class="pill">${T("next", { t: dur(st.minutes) })}</span>`) : "";
-        return `<li><button type="button" class="row class-row${hit ? " hl" : ""}" data-class="${SCHEDULE_DATA.indexOf(e)}">
-          <span class="cdot${past ? " done" : ""}" aria-hidden="true"></span>
+        return `<li><button type="button" class="row class-row${hit ? " hl" : ""}${past ? " past" : ""}" data-class="${SCHEDULE_DATA.indexOf(e)}">
+          <span class="time">${e.start}</span>
           <span class="grow"><strong class="cname">${X(e.name)}</strong><br><span class="small muted">${e.code} · ${X(e.room)} · ${e.start}–${e.end}</span>${tag ? `<br>${tag}` : ""}</span>
           <span class="chev" aria-hidden="true">›</span></button></li>`;
       }).join("")}</ul>`;
@@ -104,39 +99,29 @@ const VIEWS = {
       : `<p class="empty">${T("noExam")}</p>`;
 
     const risky = COURSES_DATA.map(c => ({ c, h: hoursLeft(c.attendance) })).filter(x => x.h && x.h.level !== "ok").sort((x, y) => x.h.left - y.h.left);
-    const riskHtml = risky.length ? `<section class="card"><h2>${T("nav_devamsizlik")} <a class="small" href="#devamsizlik" style="text-transform:none;letter-spacing:0;float:right">${T("all")} ›</a></h2>
+    const riskHtml = risky.length ? `<section class="card"><h2>${T("nav_devamsizlik")} <a class="more" href="#devamsizlik">${T("all")} ›</a></h2>
       <ul class="list">${risky.map(x => `<li class="row"><span class="grow"><span class="code">${x.c.code}</span> <span class="small muted">${X(x.c.name)}</span></span>
         <span class="left ${x.h.level}">${x.h.level === "risk" ? ICON.alert : ""}${T("hoursLeftLong", { n: x.h.left })}</span></li>`).join("")}</ul></section>` : "";
 
     const S = STUDENT_DATA;
-    const stat = (href, cls, ico, label, value, sub = "") => `<a class="stat ${cls}" href="${href}">
-      <span class="s-ico" aria-hidden="true">${ico}</span>
-      <span class="s-txt"><span class="s-label">${label}</span><span class="s-val">${value}${sub ? `<small> ${sub}</small>` : ""}</span></span>
-      <span class="chev" aria-hidden="true">›</span></a>`;
-    const quick = (href, cls, ico, label) => `<a class="qa ${cls}" href="${href}"><span class="q-ico" aria-hidden="true">${ico}</span><span>${label}</span></a>`;
+    const quick = (href, ico, label) => `<li><a class="row quick-row" href="${href}">${ico}<span class="grow">${label}</span><span class="chev" aria-hidden="true">›</span></a></li>`;
     const anns = ANNOUNCEMENTS_DATA.slice(0, 3).map((a, i) => `<li class="ann"><span class="dot ${i === 0 ? "new" : ""}" aria-hidden="true"></span>
       <span class="grow">${X(a.title)}<br><span class="small muted">${fmtNum(parseDay(a.date))}</span></span></li>`).join("");
     return `<section class="hero">
         <h2 class="hero-hi">${T("hello", { name: S.firstName })}</h2>
-        <p>${X(S.department)} · ${XYear(S.grade)}</p>
+        <p>${X(S.department)}&nbsp;· ${XYear(S.grade).replace(/ /g, "&nbsp;")}</p>
+        <p class="hero-meta"><a href="#notlar">${T("gpa")} ${dec(S.agno)}</a><span aria-hidden="true">·</span><a href="#program">${T("nCourses", { n: COURSES_DATA.length })}</a></p>
       </section>
-      <div class="stats-grid">
-        ${stat("#program", "t-blue", ICON.book, T("enrolled"), COURSES_DATA.length)}
-        ${stat("#notlar", "t-green", ICON.chart, T("gpa"), dec(S.agno), "/ " + dec(4))}
-        ${stat("#daha/profil", "t-purple", ICON.cap, T("year"), XYear(S.grade))}
-        ${stat("#daha/takvim", "t-orange", ICON.calendar, T("term"), XTerm(S.term).replace(/-20(\d\d)/, "–$1"))}
-      </div>
       <section class="card"><h2>${T("todayClasses")} <a class="more" href="#program">${T("allSchedule")} ›</a></h2>${classesHtml}</section>
-      <section class="card"><h2>${T("quick")}</h2><div class="qa-grid">
-        ${quick("#daha/kayit", "t-blue", ICON.register, T("qaReg"))}
-        ${quick("#notlar", "t-purple", ICON.pen, T("qaGrades"))}
-        ${quick("#sinavlar", "t-orange", ICON.clock, T("qaExams"))}
-        ${quick("#devamsizlik", "t-teal", ICON.check, T("qaAbs"))}
-        ${quick("#daha/takvim", "t-pink", ICON.calendar, T("qaCal"))}
-        ${quick("#daha/harc", "t-green", ICON.card, T("qaFees"))}
-      </div></section>
-      <section class="card"><h2>${T("nextExam")}</h2>${examHtml}</section>
-      ${riskHtml}
+      <div class="two-col">
+        <section class="card"><h2>${T("nextExam")}</h2>${examHtml}</section>
+        ${riskHtml}
+      </div>
+      <section class="card"><h2>${T("quick")}</h2><ul class="list">
+        ${quick("#daha/kayit", ICON.register, T("qaReg"))}
+        ${quick("#daha/takvim", ICON.calendar, T("qaCal"))}
+        ${quick("#daha/harc", ICON.card, T("qaFees"))}
+      </ul></section>
       <div class="two-col">
         <section class="card"><h2>${T("announcements")} <a class="more" href="#daha">${T("all")} ›</a></h2><ul class="list">${anns}</ul></section>
         <section class="card"><h2>${T("advisor")} <a class="more" href="#daha/profil">${T("detail")} ›</a></h2>

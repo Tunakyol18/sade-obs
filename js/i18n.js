@@ -53,18 +53,14 @@ const UI = {
   detail: ["Detay", "Details", "Details", "Ətraflı", "Подробнее"],
 
   hello: ["Merhaba {name}", "Hello {name}", "Hallo {name}", "Salam {name}", "Привет, {name}"],
-  enrolled: ["Kayıtlı ders", "Enrolled courses", "Belegte Kurse", "Qeydiyyatlı fənn", "Курсов"],
+  nCourses: ["{n} ders", "{n} courses", "{n} Kurse", "{n} fənn", "Курсов: {n}"],
   gpa: ["AGNO", "GPA", "GPA", "ÜOB", "Ср. балл"],
   year: ["Sınıf", "Year", "Studienjahr", "Kurs", "Курс"],
   yearN: ["{n}. Sınıf", "Year {n}", "{n}. Studienjahr", "{n}-ci kurs", "{n}-й курс"],
-  term: ["Dönem", "Term", "Semester", "Semestr", "Семестр"],
   todayClasses: ["Bugünkü dersler", "Today's classes", "Heutige Kurse", "Bugünkü dərslər", "Занятия сегодня"],
   allSchedule: ["Tüm ders programı", "Full schedule", "Gesamter Stundenplan", "Bütün dərs cədvəli", "Всё расписание"],
   quick: ["Hızlı işlemler", "Quick actions", "Schnellzugriff", "Sürətli əməliyyatlar", "Быстрые действия"],
   qaReg: ["Ders Kayıt", "Registration", "Anmeldung", "Qeydiyyat", "Запись"],
-  qaGrades: ["Not Listesi", "Grade List", "Notenliste", "Qiymət siyahısı", "Список оценок"],
-  qaExams: ["Sınavlar", "Exams", "Prüfungen", "İmtahanlar", "Экзамены"],
-  qaAbs: ["Devamsızlık", "Attendance", "Anwesenheit", "Davamiyyət", "Посещаемость"],
   qaCal: ["Takvim", "Calendar", "Kalender", "Təqvim", "Календарь"],
   qaFees: ["Harç", "Fees", "Gebühren", "Haqq", "Оплата"],
   nextExam: ["Sıradaki sınav", "Next exam", "Nächste Prüfung", "Növbəti imtahan", "Ближайший экзамен"],
@@ -329,4 +325,4 @@ function XTerm(s) { return s.replace(/Güz|Bahar/, m => X(m)); }
 function XYear(s) { const n = (s.match(/\d+/) || [""])[0]; return n ? T("yearN", { n }) : s; }
 function loc() { return LOCALE[lang]; }
 
-if (typeof module !== "undefined") module.exports = { UI, DATA_TR, LOCALE, LANGS };
+if (typeof module !== "undefined") module.exports = { UI, DATA_TR, LOCALE, LANGS, T, setLang };

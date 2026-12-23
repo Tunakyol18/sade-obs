@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { UI, DATA_TR, LOCALE, LANGS } = require("../js/i18n.js");
+const { UI, DATA_TR, LOCALE, LANGS, T, setLang } = require("../js/i18n.js");
 
 const vars = s => (s.match(/\{\w+\}/g) || []).sort().join(",");
 
@@ -22,4 +22,12 @@ test("her dilin takvim bilgisi tam", () => {
     assert.equal(L.months.length, 12); assert.equal(L.days.length, 7); assert.equal(L.short.length, 5);
     assert.match(L.long(1, "m", "w"), /m/);
   }
+});
+test("ders sayısı metni", () => {
+  Object.defineProperty(globalThis, "localStorage", { value: { setItem() {} }, configurable: true });
+  globalThis.document = { documentElement: {} };
+  assert.equal(T("nCourses", { n: 6 }), "6 ders");
+  setLang("en");
+  assert.equal(T("nCourses", { n: 6 }), "6 courses");
+  setLang("tr");
 });

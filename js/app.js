@@ -177,7 +177,7 @@ const VIEWS = {
         <td class="chev" aria-hidden="true">›</td></tr>`;
     }).join("");
     const picker = `<div class="toolbar"><label class="small muted" for="term-select">${T("termLabel")}</label>
-      <select id="term-select" class="field" style="flex:1;max-width:280px" data-action="term">
+      <select id="term-select" class="field" data-action="term">
       ${[STUDENT_DATA.term, ...PAST_TERMS.map(p => p.term)].map(o => `<option value="${o}" ${o === gradesTerm ? "selected" : ""}>${XTerm(o)}</option>`).join("")}</select>
       <span class="small">${T("gpa")} <strong>${dec(STUDENT_DATA.agno)}</strong></span></div>`;
     const past = PAST_TERMS.find(t => t.term === gradesTerm);
@@ -232,7 +232,7 @@ const VIEWS = {
 
   daha(sub) {
     if (sub && SUBPAGES[sub]) return `<a class="back" href="#daha">${T("back")}</a>` + SUBPAGES[sub].render();
-    return `<section class="card"><ul class="list"><li><a class="row" href="#daha/anket"><span class="grow"><strong>${T("t_anket")}</strong></span><span class="pill new-pill">12</span><span class="chev" aria-hidden="true">›</span></a></li><li><a class="row" href="#program"><span class="grow">${T("schedule")}</span><span class="chev" aria-hidden="true">›</span></a></li>${Object.entries(SUBPAGES).filter(([k]) => k !== "anket").map(([k, p]) => `<li><a class="row" href="#daha/${k}">
+    return `<section class="card"><ul class="list"><li><a class="row" href="#daha/anket"><span class="grow"><strong>${T("t_anket")}</strong></span><span class="pill">12</span><span class="chev" aria-hidden="true">›</span></a></li><li><a class="row" href="#program"><span class="grow">${T("schedule")}</span><span class="chev" aria-hidden="true">›</span></a></li>${Object.entries(SUBPAGES).filter(([k]) => k !== "anket").map(([k, p]) => `<li><a class="row" href="#daha/${k}">
       <span class="grow">${T("t_" + k)}</span><span class="chev" aria-hidden="true">›</span></a></li>`).join("")}
       <li><a class="row" href="notlar.html"><span class="grow">${T("designNotes")} <span class="small muted">${T("hci")}</span></span><span class="chev" aria-hidden="true">›</span></a></li></ul></section>`;
   }

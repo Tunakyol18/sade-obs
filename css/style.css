@@ -174,7 +174,7 @@ button.row, a.row {
 .empty { padding: 8px 0; color: var(--muted); }
 .card:has(> details:only-child) { padding-block: 4px; }
 details > summary { cursor: pointer; padding: 10px 0; min-height: 44px; color: var(--muted); font-weight: 600; }
-.back { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.back { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; text-decoration: none; }
 
 /* Gün seçici */
 .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; }
@@ -209,7 +209,7 @@ dl.kv dd { margin: 0; }
 @media (min-width: 768px) { .note-grid { grid-template-columns: 1fr 1fr; } }
 .note img { width: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .tag { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
-.tag.old { color: var(--risk); } .tag.new { color: var(--ok); } .tag.rule { color: var(--accent); }
+.tag.old { color: var(--muted); } .tag.new { color: var(--ok); } .tag.rule { color: var(--accent); }
 table.simple { width: 100%; border-collapse: collapse; }
 table.simple th, table.simple td { text-align: left; padding: 8px; vertical-align: top; }
 table.simple th { color: var(--muted); font-weight: 600; }
